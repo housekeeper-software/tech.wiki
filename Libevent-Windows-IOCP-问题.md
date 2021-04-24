@@ -43,6 +43,8 @@ EVUTIL_SOCKET_ERROR() ==0,表示没有错误。  此刻实际上发生的是wind
 ~~~
 # 其他问题  
 使用 EVENT_BASE_FLAG_STARTUP_IOCP 还将导致 bufferevent_setfd 失败。  
-有时候，我们需要将fd从 bufferevent取出来转发到其他线程使用，EVENT_BASE_FLAG_STARTUP_IOCP 不支持这种做法。
+有时候，我们需要将fd从 bufferevent取出来转发到其他线程使用，EVENT_BASE_FLAG_STARTUP_IOCP 不支持这种做法。  
+libevent 根据指定的CPU核心数创建对应的线程池，而且事件触发可能在线程池中发生，此刻，如果不是充分考虑到多线程安全  
+还是不要使用 IOCP，毕竟，一般的应用用不到IOCP的高性能。服务器又很少跑在Windows上。
 
     
