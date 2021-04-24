@@ -13,40 +13,36 @@
     event_config_free(cfg);
 ~~~  
 
-# 当我们作为TCP 服务器的时候  
-  如果我们开发的是TCP服务器，那么一切都可以正常运行，比如 
-  1. 通过侦听到的 fd 创建 bufferevent 对象。  
-  2. bufferevent_setcb()...   
-  3. buffent_enable(,EV_READ | EV_WRITE).   
-  
-  一般，我们要处理 OnEvent callback:  
+# 作为服务器 
 ~~~
-  void OnEvent(struct bufferevent* bev,short error, void* ctx){  
-    if(error & BEV_EVENT_EOF){  
-      //连接正常结束
-    }else if(error & (BEV_EVENT_EOF | BEV_EVENT_ERROR){ 
-      int os_err = EVUTIL_SOCKET_ERROR ();
-      //连接关闭，我们可以获得错误码
-    }
-  }
+    bufferevent_setcb(bev_,
+                    &OnLibeventBufferRead,
+                    nullptr,
+                    &OnLibeventBufferEvent,
+                    this);
+  int rv = bufferevent_enable(bev_, EV_WRITE | EV_READ);  
 ~~~
 
-# 当我们当作客户端使用的时候，问题就出现了  
-  前面正常进行。 但是  
+# 作为客户端  
 ~~~
-  void OnEvent(struct bufferevent* bev,short error, void* ctx){  
-    if(error & BEV_EVENT_EOF){  
-      //连接正常结束
-    }else if(error & (BEV_EVENT_EOF | BEV_EVENT_ERROR){ 
-      int os_err = EVUTIL_SOCKET_ERROR ();
-      //当调用bufferevent_socket_connect或者bufferevent_socket_connect_hostname 之后  
-      //我们先得到了一个 BEV_EVENT_ERROR,且 os_err==0 
-      //此刻应该忽略此错误，否则连接将被关闭。  
-      //通过跟踪，似乎是Windows ConnectEx 发生了 10057错误，这个错误被捕获，并且在libevent 产生回调的时候清除了此错误  
-      //但是回调依然在进行。
-    }else if (error & BEV_EVENT_CONNECTED){
-      //connect success!!!
-    }
-  }
+在连接之前，如下设置：  
+  bufferevent_setcb(bev_,
+                    &OnLibeventBufferRead,
+                    nullptr,
+                    &OnLibeventBufferEvent,
+                    this);
+  int rv = bufferevent_enable(bev_, EV_WRITE);
+
+连接成功之后： 
+BEV_EVENT_CONNECTED：
+bufferevent_enable(bev, EV_WRITE | EV_READ);
+
+否则会在连接成功之前会收到： BEV_EVENT_ERROR事件，但是  
+EVUTIL_SOCKET_ERROR() ==0,表示没有错误。  此刻实际上发生的是windows socket报告了10057错误，libevent屏蔽了这个错误  
+但依然会有错误回调。如果我们关闭连接，则连接就会失败。  
 ~~~
- 上述情况，一般可以通过忽略 os_err=0的情况，但作为服务器的时候不能忽略。否则连接将不能及时关闭。  
+# 其他问题  
+使用 EVENT_BASE_FLAG_STARTUP_IOCP 还将导致 bufferevent_setfd 失败。  
+有时候，我们需要将fd从 bufferevent取出来转发到其他线程使用，EVENT_BASE_FLAG_STARTUP_IOCP 不支持这种做法。
+
+    
