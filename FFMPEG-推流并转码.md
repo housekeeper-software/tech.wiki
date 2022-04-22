@@ -20,5 +20,6 @@
 # SRS 配置
 ~~~
 如果我们前端选择webrtc，./objs/srs -c rtmp2rtc.conf
+candidate $CANDIDATE;默认为本机ip
 ~~~
 
