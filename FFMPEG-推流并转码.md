@@ -21,5 +21,7 @@
 ~~~
 如果我们前端选择webrtc，./objs/srs -c rtmp2rtc.conf
 candidate $CANDIDATE;默认为本机ip
+
+推流端用 ffmpeg， 推rtmp流到srs，srs转换为webrtc
 ~~~
 
