@@ -1,6 +1,9 @@
 # 从文件中推流
 ~~~
 ./ffmpeg -re -stream_loop -1 -i 1.mp4 -map 0 -c:a copy -c:s copy -vf scale=640:360 -an -vcodec libx264 -b:v 720k -preset:v ultrafast -tune:v zerolatency -g 30 -f flv -y rtmp://192.168.180.67/live/livestream
+
+ffmpeg -re  -rtsp_transport tcp -threads 1 -buffer_size 1024000 -max_delay 500000 -i rtsp:admin:@192.168.3.22:554/stream1 -c:v libx264 -b:v 350k -profile:v baseline -level 3.0  -acodec aac  -strict experimental -ar 44100 -ac 2 -b:a 96k  -fflags nobuffer -preset  ultrafast -tune   zerolatency -vcodec h264 -f flv -an rtmp://192.168.153.128:1935/live/192168322
+--from https://www.jianshu.com/p/2647393f956a
 ~~~
 
 # 从rtsp拉流转码推流
