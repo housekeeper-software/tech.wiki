@@ -18,3 +18,6 @@ RUN cd /home/opensips && wget https://opensips.org/pub/opensips/2.4.11/opensips-
 
  mysql-community-client mysql-community-server
 
+
+# opensips 一个配置
+https://www.cnblogs.com/initialjiang/p/13449745.html
