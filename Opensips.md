@@ -15,3 +15,6 @@ https://www.nb6.top/2021/03/debian-10-mysql-5.7/
 RUN mkdir /home/opensips
 RUN cd /home/opensips && wget https://opensips.org/pub/opensips/2.4.11/opensips-2.4.11.tar.gz
 
+
+ mysql-community-client mysql-community-server
+
