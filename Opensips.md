@@ -30,5 +30,6 @@ docker run -dit --name=sip --network=mynet --ip 172.18.12.1 -p 25060:25060 -p 18
 
  libnetfilter-conntrack-dev 
 
+https://blog.csdn.net/lvwx369/article/details/120748676
 
 
