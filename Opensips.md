@@ -87,9 +87,9 @@ RUN apt-get update && \
     apt-get -y install apt-utils gnupg ca-certificates wget curl
 
 # for install mediaproxy
-RUN wget -O /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
-RUN echo "\ndeb http://ag-projects.com/debian unstable main" >> /etc/apt/sources.list
-RUN echo "deb-src http://ag-projects.com/debian unstable main\n" >> /etc/apt/sources.list
+RUN curl -o /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
+RUN echo "deb  http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
+RUN echo "deb-src http://ag-projects.com/debian buster main\n" >> /etc/apt/sources.list
 
 # for install mysql client  
 RUN curl -s http://repo.mysql.com/RPM-GPG-KEY-mysql-2022 | apt-key add - 
