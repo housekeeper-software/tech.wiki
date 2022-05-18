@@ -26,7 +26,9 @@ https://www.cnblogs.com/initialjiang/p/13449745.html
 docker build --network=host -t sip:2.4 .  
 docker run -dit --name=sip --network=mynet --ip 172.18.12.1 -p 25060:25060 -p 18888:18888 -p 18889:18889 -p 18888:18888/udp sip:2.4 /bin/bash
 
-python3, python3-distutils python3.7-dev
+#python3, python3-distutils python3.7-dev
+
+ libnetfilter-conntrack-dev 
 
 
 
