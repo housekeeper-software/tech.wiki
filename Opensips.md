@@ -178,10 +178,11 @@ RUN apt-get update && \
 COPY opensips.cfg /etc/opensips/opensips.cfg
 COPY opensipsctlrc /etc/opensips/opensipsctlrc
 COPY config.ini /etc/mediaproxy/config.ini
-COPY tls /etc/mediaproxy/tls
+COPY media-disp-tls/tls /etc/mediaproxy/tls
 
 
     
+
 
 ~~~
     
