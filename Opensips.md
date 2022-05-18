@@ -130,4 +130,58 @@ COPY tls /etc/mediaproxy/tls
 
 ~~~
 
+# good
+~~~
+FROM debian:10 as builder
+USER root
+
+ENV DEBIAN_FRONTEND noninteractive
+
+ENV APT_KEY_DONT_WARN_ON_DANGEROUS_USAGE=1
+
+COPY sources.list /etc/apt/sources.list
+
+RUN apt-get update && \
+    apt-get -y install apt-utils gnupg ca-certificates wget curl
+
+# for install mediaproxy
+RUN curl -o /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
+RUN echo >> /etc/apt/sources.list
+RUN echo "deb  http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
+RUN echo "deb-src http://ag-projects.com/debian buster main\n" >> /etc/apt/sources.list
+
+# for install mysql client  
+RUN curl -s http://repo.mysql.com/RPM-GPG-KEY-mysql-2022 | apt-key add - 
+RUN echo "deb http://repo.mysql.com/apt/debian/ buster mysql-apt-config\n" >> /etc/apt/sources.list.d/mysql.list
+RUN echo "deb http://repo.mysql.com/apt/debian/ buster mysql-5.7\n" >> /etc/apt/sources.list.d/mysql.list
+RUN echo "deb http://repo.mysql.com/apt/debian/ buster mysql-tools\n" >> /etc/apt/sources.list.d/mysql.list
+RUN echo "deb-src http://repo.mysql.com/apt/debian/ buster mysql-5.7\n" >> /etc/apt/sources.list.d/mysql.list
+
+
+# for opensips
+RUN curl https://apt.opensips.org/opensips-org.gpg -o /usr/share/keyrings/opensips-org.gpg
+RUN echo "deb [signed-by=/usr/share/keyrings/opensips-org.gpg] https://apt.opensips.org buster 2.4-releases\n" >> /etc/apt/sources.list.d/opensips.list
+RUN echo "deb [signed-by=/usr/share/keyrings/opensips-org.gpg] https://apt.opensips.org buster cli-nightly\n" >> /etc/apt/sources.list.d/opensips.list
+
+
+RUN apt-get update && \
+    apt-get -y install  procps net-tools build-essential autoconf automake libtool bzip2 unzip pkg-config bison flex libncurses5 libncurses5-dev vim libssl-dev mysql-client libmysqlclient-dev python3  python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev iptables-dev libnetfilter-conntrack-dev python3-application python3-gnutls opensips \
+    opensips-b2bua-module opensips-berkeley-module opensips-carrierroute-module opensips-cgrates-module \
+    opensips-compression-module opensips-console opensips-cpl-module \
+    opensips-dbhttp-module opensips-dialplan-module opensips-emergency-module opensips-geoip-module opensips-http-modules opensips-identity-module \
+    opensips-jabber-module opensips-json-module opensips-ldap-modules opensips-lua-module opensips-memcached-module opensips-mysql-module opensips-mongodb-module \
+    opensips-perl-modules opensips-postgres-module opensips-presence-modules opensips-rabbitmq-modules opensips-radius-modules opensips-redis-module \
+    opensips-regex-module opensips-restclient-module opensips-sctp-module opensips-siprec-module opensips-snmpstats-module opensips-sqlite-module opensips-tls-module \
+    opensips-wss-module opensips-tlsmgm-module opensips-unixodbc-module opensips-xmlrpc-module opensips-xmpp-module \
+    mediaproxy-dispatcher
+
+COPY opensips.cfg /etc/opensips/opensips.cfg
+COPY opensipsctlrc /etc/opensips/opensipsctlrc
+COPY config.ini /etc/mediaproxy/config.ini
+COPY tls /etc/mediaproxy/tls
+
+
+    
+
+~~~
     
