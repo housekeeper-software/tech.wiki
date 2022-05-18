@@ -33,3 +33,30 @@ docker run -dit --name=sip --network=mynet --ip 172.18.12.1 -p 25060:25060 -p 18
 https://blog.csdn.net/lvwx369/article/details/120748676
 
 
+FROM debian:10 as builder
+USER root
+
+ENV DEBIAN_FRONTEND noninteractive
+
+ENV APT_KEY_DONT_WARN_ON_DANGEROUS_USAGE=1
+
+COPY sources.list /etc/apt/sources.list
+
+RUN apt-get update && \
+    apt-get -y install gnupg ca-certificates wget curl
+
+RUN wget -O /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
+
+RUN echo "deb http://ag-projects.com/debian unstable main" >> /etc/apt/sources.list
+RUN echo "deb-src http://ag-projects.com/debian unstable main" >> /etc/apt/sources.list
+    
+COPY mysql.list /etc/apt/sources.list.d
+COPY RPM-GPG-KEY-mysql-2022 /home
+RUN  apt-key add /home/RPM-GPG-KEY-mysql-2022
+
+RUN apt-get update && \
+    apt-get -y install apt-utils procps net-tools build-essential autoconf automake libtool bzip2 unzip pkg-config bison flex libncurses5 libncurses5-dev vim libssl-dev mysql-client libmysqlclient-dev python3  python3-dev python3-application python3-gnutls python3-twisted python3-zope.interface libnfnetlink-dev libmnl-dev libiptc \
+    mediaproxy-dispatcher mediaproxy-relay mediaproxy-web-sessions
+
+
+    
