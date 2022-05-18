@@ -53,6 +53,23 @@ RUN apt-get update && \
 ADD start_sip.sh /etc/start_sip.sh
 RUN chmod +x /etc/start_sip.sh
 ~~~
+
+# 主机安装  mediaproxy-relay
+~~~
+curl -o /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
+echo >> /etc/apt/sources.list
+echo "" >> /etc/apt/sources.list
+echo "deb  http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
+echo "deb-src http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
+echo "" >> /etc/apt/sources.list
+apt-get update && \
+    apt-get -y install python3 python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev iptables-dev libnetfilter-conntrack-dev python3-application python3-gnutls \
+mediaproxy-relay
+
+systemctl enable mediaproxy-relay
+systemctl start mediaproxy-relay
+media-relay
+~~~
 # 启动脚本
 ~~~
 docker run -d --name=sip2 --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:18889 -p 25060:25060 -p 18888:18888 -p 18888:18888/udp -v /data/opensips:/etc/opensips -v /data/mediaproxy/:/etc/mediaproxy --restart=always opensips:2.4 /bin/bash /etc/start_sip.sh
