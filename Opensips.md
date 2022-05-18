@@ -51,12 +51,12 @@ COPY RPM-GPG-KEY-mysql-2022 /home
 RUN  apt-key add /home/RPM-GPG-KEY-mysql-2022
 
 RUN apt-get update && \
-    apt-get -y install  procps net-tools build-essential autoconf automake libtool bzip2 unzip pkg-config bison flex libncurses5 libncurses5-dev vim libssl-dev mysql-client libmysqlclient-dev python3  python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev iptables-dev
+    apt-get -y install  procps net-tools build-essential autoconf automake libtool bzip2 unzip pkg-config bison flex libncurses5 libncurses5-dev vim libssl-dev mysql-client libmysqlclient-dev python3  python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev iptables-dev libnetfilter-conntrack-dev
 
-python3-application http://download.ag-projects.com/others/
-python3-gnutls http://download.ag-projects.com/others/
-python3-twisted
-python3-zope.interface
+python3-application http://download.ag-projects.com/others/  
+python3-gnutls http://download.ag-projects.com/others/  
+python3-twisted  
+python3-zope.interface  
     
 
 
