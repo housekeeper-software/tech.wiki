@@ -6,7 +6,8 @@ docker run -it --name=voip --net=host --restart=always -v /data/freeswitch:/etc/
 -v 表示我们用主机的目录虚拟为容器的目录，这样方便修改，我们不需要将文件复制到容器，只在主机上修改即可。然后执行：
 docker exec -it voip /bin/bash -c "fs_cli -x reloadxml"
 
-另外，freeswitch默认侦听端口原先是5060，5061，现在更换为 18888，18889
+另外，freeswitch默认侦听端口原先是5060，5061，现在更换为 18888，18889，默认端口太容器被外网扫描到了。
+最近服务器因为不断被全球不同的节点尝试呼叫导致日志爆满，系统也挂了。
 奇数端口用于 tls 登录。
 ~~~
 
