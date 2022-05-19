@@ -23,7 +23,12 @@ apt -y install gnupg curl vim wget unzip
 curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
 ~~~
 
-# 安装 mediaproxy-relay
+# 创建网桥
+~~~
+docker network create --driver bridge --subnet=172.18.12.0/16 --gateway=172.18.1.1 mynet
+~~~
+
+# 安装 主机上的 mediaproxy-relay
 ~~~
 curl -o /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
 echo "" >> /etc/apt/sources.list
@@ -31,7 +36,7 @@ echo "deb  http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
 echo "deb-src http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
 echo "" >> /etc/apt/sources.list
 
-Debian 11 不能通过apt安装，需要编译安装
+=====Debian 11 不能通过apt安装，需要编译安装
 apt update && apt install -y darcs python3-dev python3-application python3-gnutls 
 apt-get -y install  procps net-tools build-essential autoconf automake libtool bzip2 unzip pkg-config
 apt-get -y install  libnfnetlink-dev libmnl-dev libip4tc-dev libnetfilter-conntrack-dev python3-application python3-gnutls
@@ -42,12 +47,9 @@ darcs pull -a
 python3 setup.py install
 
 
-Debian 10 可以apt安装
+=====Debian 10 可以apt安装
 apt update && apt install -y mediaproxy-relay
 ~~~
-
-#制作镜像
-
 
 # Dockerfile
 ~~~
@@ -101,8 +103,8 @@ RUN apt-get update && \
     opensips-wss-module opensips-tlsmgm-module opensips-unixodbc-module opensips-xmlrpc-module opensips-xmpp-module \
     mediaproxy-dispatcher
 
-ADD start_sip.sh /etc/start_sip.sh
-RUN chmod +x /etc/start_sip.sh
+ADD startup.sh /etc/startup.sh
+RUN chmod +x /etc/startup.sh
 ~~~
 
 # sources.list
@@ -118,16 +120,12 @@ deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contri
 deb http://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free
 deb-src http://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free
 
-deb http://security.debian.org/debian-security bullseye-security main
-deb-src http://security.debian.org/debian-security bullseye-security main
-
 
 ~~~
 
 # start_sip.sh
 ~~~
 #!/bin/sh
-
 
 opensipsctl start &
 
@@ -144,43 +142,25 @@ media-dispatcher --no-fork
 
 ~~~
 
-# 主机安装  mediaproxy-relay
+# 获取mysql镜像
 ~~~
-curl -o /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
+docker pull mysql:5.7
+~~~
 
-echo "" >> /etc/apt/sources.list
-echo "deb  http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
-echo "deb-src http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
-echo "" >> /etc/apt/sources.list
-apt-get update && \
-    apt-get -y install python3 python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev libnetfilter-conntrack-dev python3-application python3-gnutls \
-mediaproxy-relay \
-&& apt-get -y clean
+# 制作opensip镜像
+~~~
+docker build --network=host -t opensips:2.4 .
+~~~
 
-systemctl enable mediaproxy-relay
-systemctl start mediaproxy-relay
-media-relay
+# 启动sip服务器
 ~~~
-# 启动脚本
-~~~
-docker run -d --name=sip --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:18889 -p 25060:25060 -p 18888:18888 -p 18888:18888/udp -v /data/opensips:/etc/opensips -v /data/mediaproxy/:/etc/mediaproxy --restart=always registry.cn-shanghai.aliyuncs.com/sip/opensips:2.4 /bin/bash /etc/startup.sh
+docker run -d --name=sip --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:18889 -p 25060:25060 -p 18888:18888 -p 18888:18888/udp -v /data/opensips:/etc/opensips -v /data/mediaproxy/:/etc/mediaproxy --restart=always opensips:2.4 /bin/bash /etc/startup.sh
 ~~~
 # mysql 启动
 ~~~
-docker pull mysql:5.7
+
 docker run -d --name=mysql --network=mynet --ip 172.18.12.2 -v /data/mysql/log:/var/log/mysql -v /data/mysql/data:/var/lib/mysql -v /data/mysql/conf:/etc/mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root mysql:5.7
 ~~~
 
-# 创建网桥
-~~~
-docker network create --driver bridge --subnet=172.18.12.0/16 --gateway=172.18.1.1 mynet
-~~~
 
-# 初始化数据库
-~~~
-docker build --network=host -t opensips:2.4 .
-先启动数据库
-docker run -d --name=mysql --network=mynet --ip 172.18.12.2 -v /data/mysql/log:/var/log/mysql -v /data/mysql/data:/var/lib/mysql -v /data/mysql/conf:/etc/mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root mysql:5.7
-再启动 opensips
-docker run -d --name=sip --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:18889 -p 25060:25060 -p 18888:18888 -p 18888:18888/udp -v /data/opensips:/etc/opensips -v /data/mediaproxy/:/etc/mediaproxy opensips:2.4 /bin/bash
-~~~
+
