@@ -1,3 +1,54 @@
+# 准备
+~~~
+OS: Debian 10
+1.先安装 docker
+切换清华源，如果安装时已经选择，则忽略，否则将/etc/apt/sources.list
+deb http://mirrors.tuna.tsinghua.edu.cn/debian/ buster main contrib non-free
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ buster main contrib non-free
+deb http://mirrors.tuna.tsinghua.edu.cn/debian/ buster-updates main contrib non-free
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ buster-updates main contrib non-free
+
+deb http://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contrib non-free
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contrib non-free
+
+deb http://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free
+
+deb http://security.debian.org/debian-security bullseye-security main
+deb-src http://security.debian.org/debian-security bullseye-security main
+
+
+apt -y update
+apt -y install gnupg curl vim wget unzip
+curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
+~~~
+
+# 安装 mediaproxy-relay
+~~~
+curl -o /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
+echo "" >> /etc/apt/sources.list
+echo "deb  http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
+echo "deb-src http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
+echo "" >> /etc/apt/sources.list
+
+Debian 11 不能通过apt安装，需要编译安装
+apt update && apt install -y darcs python3-dev python3-application python3-gnutls 
+apt-get -y install  procps net-tools build-essential autoconf automake libtool bzip2 unzip pkg-config
+apt-get -y install  libnfnetlink-dev libmnl-dev libip4tc-dev libnetfilter-conntrack-dev python3-application python3-gnutls
+
+darcs get http://devel.ag-projects.com/repositories/mediaproxy
+cd mediaproxy
+darcs pull -a
+python3 setup.py install
+
+
+Debian 10 可以apt安装
+apt update && apt install -y mediaproxy-relay
+~~~
+
+#制作镜像
+
+
 # Dockerfile
 ~~~
 FROM debian:10 as builder
@@ -63,7 +114,8 @@ echo "deb-src http://ag-projects.com/debian buster main" >> /etc/apt/sources.lis
 echo "" >> /etc/apt/sources.list
 apt-get update && \
     apt-get -y install python3 python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev libnetfilter-conntrack-dev python3-application python3-gnutls \
-mediaproxy-relay
+mediaproxy-relay \
+&& apt-get -y clean
 
 systemctl enable mediaproxy-relay
 systemctl start mediaproxy-relay
@@ -75,6 +127,7 @@ docker run -d --name=sip --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:
 ~~~
 # mysql 启动
 ~~~
+docker pull mysql:5.7
 docker run -d --name=mysql --network=mynet --ip 172.18.12.2 -v /data/mysql/log:/var/log/mysql -v /data/mysql/data:/var/lib/mysql -v /data/mysql/conf:/etc/mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root mysql:5.7
 ~~~
 
@@ -85,6 +138,7 @@ docker network create --driver bridge --subnet=172.18.12.0/16 --gateway=172.18.1
 
 # 初始化数据库
 ~~~
+docker build --network=host -t opensips:2.4 .
 先启动数据库
 docker run -d --name=mysql --network=mynet --ip 172.18.12.2 -v /data/mysql/log:/var/log/mysql -v /data/mysql/data:/var/lib/mysql -v /data/mysql/conf:/etc/mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root mysql:5.7
 再启动 opensips
