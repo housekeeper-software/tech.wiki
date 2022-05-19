@@ -28,3 +28,8 @@ docker exec -it voip /bin/bash -c "fs_cli -x reloadxml"
 当然，webservice 按照如上的方式添加用户和删除用户。
 ~~~
 
+# 配置
+~~~
+目前已经配置好了，只能通过阿里云呼叫移动电话或者座机，不接受反向呼叫。
+~~~
+
