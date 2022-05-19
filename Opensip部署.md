@@ -15,7 +15,6 @@ RUN apt-get update && \
 
 # for install mediaproxy
 RUN curl -o /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
-RUN echo >> /etc/apt/sources.list
 RUN echo "" >> /etc/apt/sources.list
 RUN echo "deb  http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
 RUN echo "deb-src http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
@@ -39,7 +38,7 @@ RUN echo "deb [signed-by=/usr/share/keyrings/opensips-org.gpg] https://apt.opens
 RUN apt-get update && \
     apt-get -y install  procps net-tools build-essential autoconf automake libtool bzip2 unzip pkg-config \
     bison flex libncurses5 libncurses5-dev vim libssl-dev mysql-client libmysqlclient-dev \
-    python3 python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev iptables-dev libnetfilter-conntrack-dev python3-application python3-gnutls \
+    python3 python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev libnetfilter-conntrack-dev python3-application python3-gnutls \
     opensips \
     opensips-b2bua-module opensips-berkeley-module opensips-carrierroute-module opensips-cgrates-module \
     opensips-compression-module opensips-console opensips-cpl-module \
@@ -57,13 +56,13 @@ RUN chmod +x /etc/start_sip.sh
 # 主机安装  mediaproxy-relay
 ~~~
 curl -o /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
-echo >> /etc/apt/sources.list
+
 echo "" >> /etc/apt/sources.list
 echo "deb  http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
 echo "deb-src http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
 echo "" >> /etc/apt/sources.list
 apt-get update && \
-    apt-get -y install python3 python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev iptables-dev libnetfilter-conntrack-dev python3-application python3-gnutls \
+    apt-get -y install python3 python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev libnetfilter-conntrack-dev python3-application python3-gnutls \
 mediaproxy-relay
 
 systemctl enable mediaproxy-relay
@@ -72,7 +71,7 @@ media-relay
 ~~~
 # 启动脚本
 ~~~
-docker run -d --name=sip2 --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:18889 -p 25060:25060 -p 18888:18888 -p 18888:18888/udp -v /data/opensips:/etc/opensips -v /data/mediaproxy/:/etc/mediaproxy --restart=always opensips:2.4 /bin/bash /etc/start_sip.sh
+docker run -d --name=sip --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:18889 -p 25060:25060 -p 18888:18888 -p 18888:18888/udp -v /data/opensips:/etc/opensips -v /data/mediaproxy/:/etc/mediaproxy --restart=always opensips:2.4 /bin/bash /etc/start_sip.sh
 ~~~
 # mysql 启动
 ~~~
@@ -82,4 +81,12 @@ docker run -d --name=mysql --network=mynet --ip 172.18.12.2 -v /data/mysql/log:/
 # 创建网桥
 ~~~
 docker network create --driver bridge --subnet=172.18.12.0/16 --gateway=172.18.1.1 mynet
+~~~
+
+# 初始化数据库
+~~~
+先启动数据库
+docker run -d --name=mysql --network=mynet --ip 172.18.12.2 -v /data/mysql/log:/var/log/mysql -v /data/mysql/data:/var/lib/mysql -v /data/mysql/conf:/etc/mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root mysql:5.7
+再启动 opensips
+docker run -d --name=sip --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:18889 -p 25060:25060 -p 18888:18888 -p 18888:18888/udp -v /data/opensips:/etc/opensips -v /data/mediaproxy/:/etc/mediaproxy opensips:2.4 /bin/bash
 ~~~
