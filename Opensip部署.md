@@ -162,5 +162,11 @@ docker run -d --name=sip --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:
 docker run -d --name=mysql --network=mynet --ip 172.18.12.2 -v /data/mysql/log:/var/log/mysql -v /data/mysql/data:/var/lib/mysql -v /data/mysql/conf:/etc/mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root mysql:5.7
 ~~~
 
+# 启动主机上的 media-relay
+~~~
+systemctl enable mediaproxy-relay
+systemctl start mediaproxy-relay
+media-relay
+~~~
 
 
