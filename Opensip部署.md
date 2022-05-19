@@ -169,4 +169,9 @@ systemctl start mediaproxy-relay
 media-relay
 ~~~
 
-
+# 添加测试账号
+~~~
+docker exec -it sip /bin/bash
+opensipsctl add test001 ssc82893388
+...可以添加多个。格式：用户名 密码
+~~~
