@@ -1,5 +1,29 @@
 # 启动镜像
 ~~~
 docker run -it --name=voip --net=host --restart=always -v /data/freeswitch:/etc/freeswitch registry.cn-shanghai.aliyuncs.com/smartlife-docker/freeswitch_voip:1.0 /bin/bash -c "freeswitch -nf"
+
+备注：
+-v 表示我们用主机的目录虚拟为容器的目录，这样方便修改，我们不需要将文件复制到容器，只在主机上修改即可。然后执行：
+docker exec -it voip /bin/bash -c "fs_cli -x reloadxml"
+
+另外，freeswitch默认侦听端口原先是5060，5061，现在更换为 18888，18889
+奇数端口用于 tls 登录。
+~~~
+
+# 添加用户
+~~~
+进入： /data/freeswitch/directory/default
+以用户名为文件名建立一个xml，可以从现存的xml中复制一份。打开文件，将其中的有关名称的地方换成用户名
+用户名可以不是数字，是字母和数字的组合，只要合法就行
+同时需要设置密码，我们现有的账号都是使用的默认密码。如果要指定密码，就在xml文件中修改
+然后执行下面的命令，使得freeswitch 加载新的账号
+docker exec -it voip /bin/bash -c "fs_cli -x reloadxml"
+~~~
+
+# http服务
+~~~
+为了能让社区服务器自动创建账号和删除账号，在freeswitch服务器将提供 webservice 接口。端口为9989
+这个接口 需要提交一个账号和密码的json文件给服务器，服务器自动创建账号，并返回结果。
+当然，webservice 按照如上的方式添加用户和删除用户。
 ~~~
 
