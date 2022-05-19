@@ -163,7 +163,7 @@ media-relay
 ~~~
 # 启动脚本
 ~~~
-docker run -d --name=sip --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:18889 -p 25060:25060 -p 18888:18888 -p 18888:18888/udp -v /data/opensips:/etc/opensips -v /data/mediaproxy/:/etc/mediaproxy --restart=always opensips:2.4 /bin/bash /etc/start_sip.sh
+docker run -d --name=sip --network=mynet --ip 172.18.12.1 -p 9990:9990 -p 18889:18889 -p 25060:25060 -p 18888:18888 -p 18888:18888/udp -v /data/opensips:/etc/opensips -v /data/mediaproxy/:/etc/mediaproxy --restart=always opensips:2.4 /bin/bash /etc/startup.sh
 ~~~
 # mysql 启动
 ~~~
