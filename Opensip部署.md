@@ -66,6 +66,7 @@ RUN apt-get update && \
 
 # for install mediaproxy
 RUN curl -o /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
+RUN echo >> /etc/apt/sources.list
 RUN echo "" >> /etc/apt/sources.list
 RUN echo "deb  http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
 RUN echo "deb-src http://ag-projects.com/debian buster main" >> /etc/apt/sources.list
@@ -89,7 +90,7 @@ RUN echo "deb [signed-by=/usr/share/keyrings/opensips-org.gpg] https://apt.opens
 RUN apt-get update && \
     apt-get -y install  procps net-tools build-essential autoconf automake libtool bzip2 unzip pkg-config \
     bison flex libncurses5 libncurses5-dev vim libssl-dev mysql-client libmysqlclient-dev \
-    python3 python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev libnetfilter-conntrack-dev python3-application python3-gnutls \
+    python3 python3-dev libnfnetlink-dev libmnl-dev libip4tc-dev iptables-dev libnetfilter-conntrack-dev python3-application python3-gnutls \
     opensips \
     opensips-b2bua-module opensips-berkeley-module opensips-carrierroute-module opensips-cgrates-module \
     opensips-compression-module opensips-console opensips-cpl-module \
@@ -102,6 +103,45 @@ RUN apt-get update && \
 
 ADD start_sip.sh /etc/start_sip.sh
 RUN chmod +x /etc/start_sip.sh
+~~~
+
+# sources.list
+~~~
+deb http://mirrors.tuna.tsinghua.edu.cn/debian/ buster main contrib non-free
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ buster main contrib non-free
+deb http://mirrors.tuna.tsinghua.edu.cn/debian/ buster-updates main contrib non-free
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ buster-updates main contrib non-free
+
+deb http://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contrib non-free
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contrib non-free
+
+deb http://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free
+
+deb http://security.debian.org/debian-security bullseye-security main
+deb-src http://security.debian.org/debian-security bullseye-security main
+
+
+~~~
+
+# start_sip.sh
+~~~
+#!/bin/sh
+
+
+opensipsctl start &
+
+sleep 10
+
+#check process
+opensips=`ps -ef | grep opensips | grep -v grep | wc -l `
+if [ $opensips -eq 0 ]
+then
+exit
+fi
+
+media-dispatcher --no-fork
+
 ~~~
 
 # 主机安装  mediaproxy-relay
