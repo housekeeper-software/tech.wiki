@@ -33,3 +33,36 @@ docker exec -it voip /bin/bash -c "fs_cli -x reloadxml"
 目前已经配置好了，只能通过阿里云呼叫移动电话或者座机，不接受反向呼叫。
 ~~~
 
+# 制作freeswitch docker
+需要到 https://id.signalwire.com/personal_access_tokens 注册一个账号，
+然后在 profile里生成 Personal Access Tokens
+替换下面的 $USER ,$PASSWORD
+
+~~~
+FROM debian:10
+USER root
+
+ENV DEBIAN_FRONTEND noninteractive
+
+ENV APT_KEY_DONT_WARN_ON_DANGEROUS_USAGE=1
+
+ADD sources.list /etc/apt/sources.list
+
+RUN apt -y update && apt -y install gnupg2 wget lsb-release  procps net-tools vim
+
+
+#https://freeswitch.org/confluence/display/FREESWITCH/Debian
+RUN wget --http-user=$USER --http-password=$PASSWORD -O /usr/share/keyrings/signalwire-freeswitch-repo.gpg https://freeswitch.signalwire.com/repo/deb/debian-release/signalwire-freeswitch-repo.gpg
+
+RUN echo "machine freeswitch.signalwire.com login $USER password $PASSWORD" > /etc/apt/auth.conf
+
+RUN echo "deb [signed-by=/usr/share/keyrings/signalwire-freeswitch-repo.gpg] https://freeswitch.signalwire.com/repo/deb/debian-release/ `lsb_release -sc` main" > /etc/apt/sources.list.d/freeswitch.list
+
+RUN echo "deb-src [signed-by=/usr/share/keyrings/signalwire-freeswitch-repo.gpg] https://freeswitch.signalwire.com/repo/deb/debian-release/ `lsb_release -sc` main" >> /etc/apt/sources.list.d/freeswitch.list
+
+ 
+
+RUN apt-get update && apt-get install -y freeswitch-meta-all
+
+
+~~~
