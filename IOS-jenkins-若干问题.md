@@ -4,21 +4,52 @@ brew install jenkins，以当前用户运行，用起来比较方便
 不要通过安装包安装，否则有权限的问题需要解决
 ~~~
 
-# nasm,yasm
+# 有个地方需要修改
 ~~~
-如交叉编译 x264,ffmepg等，需要启动汇编编译。此刻
-brew install nasm
-brew install yasm
-但是jenkins编译的时候，x264找不到nasm，可能的原因是系统里有个较旧的版本在/usr/bin目录下，
-导致x264 configure找错了地方。
-我们可以在
-vim ~/.bashrc
-alias nasm=/usr/local/bin/nasm
-alias yasm=/usr/local/bin/yasm
-保存
-source ~/.bashrc
-重新进入编译。应该可行
-如果不编译模拟器，则不会有这些麻烦
+在 jenkins 系统信息中可以看到 PATH 变量未必包含 /usr/local/bin，这样会带来巨大的问题。因为brew 的软链接都指向这里。
+导致jenkins编译的时候找不到相应的工具，比如 autoreconf,cmake等。  
+sudo vim /usr/local/Cellar/jenkins/2.348/homebrew.mxcl.jenkins.plist
+添加:
+
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+        <key>KeepAlive</key>
+        <true/>
+        <key>Label</key>
+        <string>homebrew.mxcl.jenkins</string>
+        <key>ProgramArguments</key>
+        <array>
+                <string>/usr/local/opt/openjdk@11/bin/java</string>
+                <string>-Dmail.smtp.starttls.enable=true</string>
+                <string>-jar</string>
+                <string>/usr/local/opt/jenkins/libexec/jenkins.war</string>
+                <string>--httpListenAddress=0.0.0.0</string>
+                <string>--httpPort=8080</string>
+        </array>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>StandardErrorPath</key>
+        <string>/usr/local/var/log/jenkins/error.log</string>
+        <key>StandardOutPath</key>
+        <string>/usr/local/var/log/jenkins/output.log</string>
+
+        <key>EnvironmentVariables</key>
+        <dict>
+                <key>PATH</key>
+                <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        </dict>
+</dict>
+</plist>
+
+其中：
+        <key>EnvironmentVariables</key>
+        <dict>
+                <key>PATH</key>
+                <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        </dict>
+是添加进去的。可以 echo $PATH，然后将结果复制过去
 ~~~
 
 # 需要安装的其他编译工具
