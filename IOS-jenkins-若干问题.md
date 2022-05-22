@@ -18,6 +18,7 @@ alias yasm=/usr/local/bin/yasm
 保存
 source ~/.bashrc
 重新进入编译。应该可行
+如果不编译模拟器，则不会有这些麻烦
 ~~~
 
 # 需要安装的其他编译工具
