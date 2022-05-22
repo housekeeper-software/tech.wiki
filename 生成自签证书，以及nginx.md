@@ -4,9 +4,9 @@ https://www.cnblogs.com/ximon/p/16020672.html
 ~~~
 # 目录结构
 ~~~
-ca:保存ca证书
-server:保存服务器证书
-client:保存客户端证书
+/data/cert/ca:保存ca证书
+/data/cert/server:保存服务器证书
+/data/cert/client:保存客户端证书
 ~~~
 # 生成CA证书
 ~~~
