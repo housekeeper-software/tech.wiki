@@ -57,7 +57,7 @@ sudo vim /usr/local/Cellar/jenkins/2.348/homebrew.mxcl.jenkins.plist
 ffmpeg arm编译 需要gas-preprocessor.pl
 从这个地方下载 https://github.com/libav/gas-preprocessor
 其他地方的版本比较老，可能不行，但上述仓库里的是可以的
-sudo gas-preprocessor /usr/local/bin/gas-preprocessor
+sudo cp gas-preprocessor /usr/local/bin/gas-preprocessor
 sudo chmod +x /usr/local/bin/gas-preprocessor
 然后可以编译
 ~~~
