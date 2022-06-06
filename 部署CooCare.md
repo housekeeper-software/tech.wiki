@@ -1,4 +1,9 @@
 # 安装 docker
+~~~
+apt -y update
+apt -y install gnupg curl vim wget unzip
+curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
+~~~
 # 安装redis
 ~~~
 docker pull redis
