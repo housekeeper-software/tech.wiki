@@ -20,6 +20,6 @@ docker run -d --name=mysql -v /data/mysql/log:/var/log/mysql -v /data/mysql/data
 # 安装 CooCare
 ~~~
 
-docker run -d --name=coocare --network=host -v /data/coocare:/data registry.cn-shanghai.aliyuncs.com/smartlife-docker/coocare_release /bin/bash /data/monitor.sh
+docker run -d --name=coocare --network=host -v /data/coocare:/data registry.cn-shanghai.aliyuncs.com/smartlife-docker/coocare_release:latest /bin/bash /data/monitor.sh
 
 ~~~
