@@ -2,8 +2,7 @@
 libwebsockets(C++)作为websockets 服务器，netty websocket 作为客户端，连接5分钟后服务器断开与netty客户端的连接。  
 
 # 原因分析 
-libwebsockets 4.2或者更高版本改变了内部超时机制，通过lws_retry_bo_t 去控制连接的超时。一般，我们在服务器上不去设置此选项，  
-系统默认参数为：  
+libwebsockets 4.2或者更高版本改变了内部超时机制，通过lws_retry_bo_t 去控制连接的超时。一般，我们在服务器上不去设置此选项,因为系统有默认参数，代码如下所示：  
 ~~~
 context->default_retry.retry_ms_table = default_backoff_table;
 	context->default_retry.conceal_count =
