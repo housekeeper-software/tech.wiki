@@ -131,6 +131,7 @@ public class SocketLayer {
     private void stopPing() {
         if (pingTimer != null && !pingTimer.isCancelled()) {
             pingTimer.cancel(false);
+            pingTimer = null;
         }
     }
 }
