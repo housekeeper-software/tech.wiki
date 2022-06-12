@@ -20,7 +20,7 @@ context->default_retry.retry_ms_table = default_backoff_table;
 				info->retry_and_idle_policy->secs_since_valid_hangup;
 	}
 ~~~
-意思是说，作为 websockets服务器，对于每条连接，每隔300秒会向客户端发送一个Ping包，如果在10秒内没有收到Pong包回复，则认为  
+意思是说，作为 libwebsockets 服务器，对于每条连接，每隔300秒会向客户端发送一个Ping包，如果在10秒内没有收到Pong包回复，则认为  
 客户端已经断开，从而服务器主动断开连接。  
 
 # 解决方案  
