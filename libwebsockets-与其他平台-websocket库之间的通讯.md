@@ -20,15 +20,13 @@ context->default_retry.retry_ms_table = default_backoff_table;
 				info->retry_and_idle_policy->secs_since_valid_hangup;
 	}
 ~~~
-意思是说，作为 libwebsockets 服务器，对于每条连接，每隔300秒会向客户端发送一个Ping包，如果在10秒内没有收到Pong包回复，则认为  
-客户端已经断开，从而服务器主动断开连接。  
+意思是说，作为 libwebsockets 服务器，对于每条连接，每隔300秒会向客户端发送一个Ping包，如果在10秒内没有收到客户端Pong包回复，则认为客户端已经断开，从而服务器主动断开连接。  
 
 # 解决方案  
-经过测试，java端使用org.java-websocket包实现websocket client 无此问题。因为内部已经实现了对ping/pong的自动处理。   
-但是netty内部没有默认实现，需要在如下的地方响应:  
+经过测试，java端使用org.java-websocket包实现websocket client 无此问题。因为内部已经实现了对ping/pong的自动处理。但是netty内部没有默认实现，需要在如下的地方响应:  
 ~~~
 public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
-   ....
+   .... //处理其他的业务
     } else if (frame instanceof PingWebSocketFrame) {
       ch.writeAndFlush(new PongWebSocketFrame());
     }
