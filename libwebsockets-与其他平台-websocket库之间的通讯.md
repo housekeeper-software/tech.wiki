@@ -1,5 +1,5 @@
 # 问题  
-libwebsockets(C++)作为websockets 服务器，netty作为客户端，连接5分钟后服务器断开与netty客户端的连接。  
+libwebsockets(C++)作为websockets 服务器，netty websocket 作为客户端，连接5分钟后服务器断开与netty客户端的连接。  
 
 # 原因分析 
 libwebsockets 4.2或者更高版本改变了内部超时机制，通过lws_retry_bo_t 去控制连接的超时。一般，我们在服务器上不去设置此选项，  
