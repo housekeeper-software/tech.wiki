@@ -1,7 +1,7 @@
 # 安装 docker
 ~~~
 apt -y update
-apt -y install gnupg curl vim wget unzip  apt-transport-https ca-certificates software-properties-common
+apt -y install gnupg curl vim wget unzip  ca-certificates 
 
 curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
 ~~~
