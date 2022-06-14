@@ -24,6 +24,7 @@ redis.conf  : redis配置文件
 setup.sh    ：初次安装脚本
 sources.list: debian清华源
 upgrade.sh  : 升级脚本
+setup-remote-db.sh ：最小化安装脚本，不包含redis，mysql
 ~~~
 
 # pack包
