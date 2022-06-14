@@ -61,3 +61,15 @@ pack包由研发部门提供，可以以任意方式压缩。安装时需要解�
 ./upgrade.sh /upgrade 192.168.180.3 19999
 三个参数的意义同上所示
 ~~~
+
+# 安装mysql，redis
+~~~
+需要文件:
+daemon.json
+init.sql
+my.conf
+redis.conf
+sources.list
+
+执行  ./setup-db.sh
+~~~
