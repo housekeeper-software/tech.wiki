@@ -21,10 +21,10 @@ init.sql    : 初始化mysql
 jdk-8u221-linux-x64.tar.gz  ： jdk安装包
 my.conf     ：mysql的配置文件
 redis.conf  : redis配置文件
-setup.sh    ：初次安装脚本
+setup-server-with-db.sh    ：安装包含redis，mysql
 sources.list: debian清华源
-upgrade.sh  : 升级脚本
-setup-no-db.sh ：最小化安装脚本，不包含redis，mysql
+upgrade-server.sh  : 升级脚本
+setup-server-no-db.sh ：最小化安装脚本，不包含redis，mysql
 setup-db.sh ：仅仅安装mysql , redis ，实际项目上的部署，mysql和redis是独立服务器部署
 ~~~
 
@@ -36,9 +36,9 @@ pack包由研发部门提供，可以以任意方式压缩。安装时需要解�
 
 # 完全安装，包含mysql,redis
 ~~~
-首次安装使用 setup.sh
+首次安装使用 setup-server-with-db
 具体命令行：
-./setup.sh /package 192.168.180.3 19999
+./setup-server-with-db.sh /package 192.168.180.3 19999
 总计需要三个参数:
 1. /package 就是jar所在的目录名
 2. 192.168.180.3 ：就是本机ip
@@ -47,9 +47,9 @@ pack包由研发部门提供，可以以任意方式压缩。安装时需要解�
 
 # 最小化安装，不包含mysql，redis
 ~~~
-首次安装使用 setup-no-db.sh
+首次安装使用 setup-server-no-db.sh
 具体命令行：
-./setup-no-db.sh /package 192.168.180.3 19999
+./setup-server-no-db.sh /package 192.168.180.3 19999
 总计需要三个参数:
 1. /package 就是jar所在的目录名
 2. 192.168.180.3 ：就是redis,mysql所在服务器的ip地址
@@ -59,7 +59,7 @@ pack包由研发部门提供，可以以任意方式压缩。安装时需要解�
 # 升级
 ~~~
 将新的package解压到服务器的某个目录，比如/upgrade
-./upgrade.sh /upgrade 192.168.180.3 19999
+./upgrade-server.sh /upgrade 192.168.180.3 19999
 三个参数的意义同上所示
 ~~~
 
@@ -73,4 +73,22 @@ redis.conf
 sources.list
 
 执行  ./setup-db.sh
+~~~
+
+# application.yml
+~~~
+yml中有几个地方需要替换为宏变量:
+server:
+  port: {port}
+  max-http-header-size: 10240
+
+url: jdbc:mysql://{ip}:3306/entrance_guard?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+  redis:
+    host: {ip}
+~~~
+
+# redis
+~~~
+#daemonize yes
+以上这句话必须被注释掉，容器运行不支持 daemon方式
 ~~~
