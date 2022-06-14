@@ -538,3 +538,24 @@ fi
 echo "DONE"
 
 ~~~
+
+# JDK 容器制作
+~~~
+FROM debian:10
+USER root
+ENV DEBIAN_FRONTEND noninteractive
+
+ENV APT_KEY_DONT_WARN_ON_DANGEROUS_USAGE=1
+
+ADD sources.list /etc/apt/sources.list
+
+RUN apt-get update && \
+    apt-get -y install apt-utils gnupg ca-certificates procps net-tools wget curl vim
+
+ADD jdk-8u221-linux-x64.tar.gz /usr/local
+
+ENV JAVA_HOME=/usr/local/jdk1.8.0_221
+ENV JRE_HOME=/usr/local/jdk1.8.0_221/jre
+ENV PATH=$JAVA_HOME/bin:$JRE_HOME/bin:$PATH
+ENV CLASSPATH=.:$JAVA_HOME/lib/dt.jar:$JAVA_HOME/lib/tools.jar
+~~~
