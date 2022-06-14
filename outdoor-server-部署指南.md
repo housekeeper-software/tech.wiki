@@ -8,11 +8,11 @@ network: 静态IP
 # 安装文件
 ~~~
 安装文件有两个包构成： 
-1. install-no-jar.tar.gz ,这里是安装脚本以及redis，mysql的基本配置
+1. install.tar.gz ,这里是安装脚本以及redis，mysql的基本配置
 2. pack包，这个包由服务器开发部门提供，其中包含jar包和 application.yml。每次服务器版本更新，需要更换这个包
 ~~~
 
-# install-no-jar.tar.gz文件说明
+# install.tar.gz文件说明
 ~~~
 比如安装目录设置为 /root,则展开之后的文件布局为:
 deamon.json : 阿里云docker加速，这个文件被复制到 /etc/docker目录下
