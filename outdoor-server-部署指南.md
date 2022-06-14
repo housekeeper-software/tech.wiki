@@ -25,6 +25,7 @@ setup.sh    ：初次安装脚本
 sources.list: debian清华源
 upgrade.sh  : 升级脚本
 setup-remote-db.sh ：最小化安装脚本，不包含redis，mysql
+setup-db.sh ：仅仅安装mysql , redis ，实际项目上的部署，mysql和redis是独立服务器部署
 ~~~
 
 # pack包
