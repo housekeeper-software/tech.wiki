@@ -32,11 +32,22 @@ pack包由研发部门提供，可以以任意方式压缩。安装时需要解�
 此刻，这个目录下至少有一个 jar包，一个application.yml文件
 ~~~
 
-# 首次安装
+# 完全安装，包含mysql,redis
 ~~~
 首次安装使用 setup.sh
 具体命令行：
 ./setup.sh /package 192.168.180.3 19999
+总计需要三个参数:
+1. /package 就是jar所在的目录名
+2. 192.168.180.3 ：就是本机ip
+3. 19999:就是web server侦听的端口
+~~~
+
+# 最小化安装，不包含mysql，redis
+~~~
+首次安装使用 setup-remote-db.sh
+具体命令行：
+./setup-remote-db.sh /package 192.168.180.3 19999
 总计需要三个参数:
 1. /package 就是jar所在的目录名
 2. 192.168.180.3 ：就是redis,mysql所在服务器的ip地址
