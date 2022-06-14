@@ -92,3 +92,449 @@ url: jdbc:mysql://{ip}:3306/entrance_guard?useUnicode=true&characterEncoding=utf
 #daemonize yes
 以上这句话必须被注释掉，容器运行不支持 daemon方式
 ~~~
+
+# 脚本解析
+## setup-server-no-db.sh
+在实际场景下，一般使用这个脚本去部署服务器，因为mysql和redis会单独部署到独立的虚拟主机上，我们只要远程连接上去即可。
+~~~
+#!/bin/bash
+
+function docker_install()
+{
+	echo "check docker exist......"
+	docker -v
+    if [ $? -eq  0 ]; then
+        echo "docker installed already"
+    else
+    	echo "prepare install docker..."
+        curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
+        echo "docker install done"
+    fi
+}
+
+read -r -p "install server without mysql and redis in this server[Y/N]>" answer
+case $answer in
+    Y|y)
+        echo "fine,let's continue"
+        ;;
+    *)
+        exit 1
+        ;;
+esac
+
+if [ ! -n "$1" ] || [ ! -n "$2" ] || [ ! -n "$3" ]; then
+    echo "please input [jar source directory,local ip,server listen port], for example: /package 192.168.180.3 19999"
+    exit 1
+fi
+
+if [ -n "$(docker -v)" ] && [ -n "$(docker ps -aq --filter name=outdoor)" ]; then
+    echo "container [outdoor] running, please use upgrade shell"
+    exit 1
+fi
+
+CON=$(find $1 -type f -name "*.jar" -print | wc -l)
+if [ $CON -ne 1 ]; then
+    echo "the number of jar packages must be equal to 1 in directory: $1"
+    exit 1
+fi
+
+jar_file=$(find $1 -type f -name "*.jar")
+jar_filename=$(basename $jar_file)
+echo "found jar package name: ${jar_filename}"
+
+echo "listen port: $3"
+
+cp sources.list /etc/apt/sources.list
+
+# 安装常用工具
+apt-get update
+apt-get -y install apt-utils gnupg ca-certificates procps net-tools wget curl vim unzip tcpdump
+
+# 内核优化
+echo "fs.file-max=102400" >> /etc/sysctl.conf
+echo "root soft nofile 204800" >> /etc/security/limits.conf
+echo "root hard nofile 204800" >> /etc/security/limits.conf
+echo "evan soft nofile 204800" >> /etc/security/limits.conf
+echo "evan hard nofile 204800" >> /etc/security/limits.conf
+
+sysctl -p
+
+# 创建容器虚拟卷
+
+mkdir -p /data/server/logs
+mkdir -p /data/server/appfiles
+mkdir -p /data/server/jar
+
+# 复制一些容器所需的配置
+cp daemon.json /etc/docker/daemon.json
+
+# 复制jar 包
+cp -Rf $1/* /data/server/jar
+
+sed -i s/{ip}/$2/g /data/server/jar/application.yml
+sed -i s/{port}/$3/g /data/server/jar/application.yml
+
+
+# 从阿里云安装 Docker CE
+docker_install
+
+if [ ! "$(docker -v)" ]; then
+    echo "docker not installed"
+    rm -rf /data
+    exit 1
+fi
+
+# 重启 Docker 
+systemctl daemon-reload
+systemctl restart docker
+
+# 制作 JDK 容器
+echo "build jdk image..."
+docker build -t jdk:1.8 .
+
+# 启动 java 服务
+docker  run -d --name outdoor \
+    --restart=always  \
+    -p $3:$3 \
+    -v /data/server/appfiles:/home/appfiles \
+    -v /data/server/logs:/logs \
+    -v /data/server/jar:/app \
+    jdk:1.8 /bin/bash -c "cd /app && java -jar ${jar_filename}"
+
+if [ -n "$(docker ps -aq --filter name=outdoor)" ];then
+    echo "outdoor running!"
+else
+    echo "outdoor not running,installation failed"
+fi
+
+echo "DONE"
+
+~~~
+
+## setup-db.sh
+用来在独立虚拟主机安装mysql,redis，注意，我们使用的是容器化部署
+~~~
+#!/bin/bash
+
+function docker_install()
+{
+	echo "check docker exist......"
+	docker -v
+    if [ $? -eq  0 ]; then
+        echo "docker installed already"
+    else
+    	echo "prepare install docker..."
+        curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
+        echo "docker install done"
+    fi
+}
+
+cp sources.list /etc/apt/sources.list
+
+# 安装常用工具
+apt-get update
+apt-get -y install apt-utils gnupg ca-certificates procps net-tools wget curl vim unzip tcpdump
+
+
+# 创建容器虚拟卷
+mkdir -p /data/redis/data
+mkdir -p /data/redis/conf
+mkdir -p /data/mysql/conf
+mkdir -p /data/mysql/init
+
+
+# 复制一些容器所需的配置
+cp redis.conf /data/redis/conf/redis.conf
+cp daemon.json /etc/docker/daemon.json
+cp my.conf /data/mysql/conf/my.conf
+
+cp init.sql /data/mysql/init
+
+
+# 从阿里云安装 Docker CE
+docker_install
+
+# 重启 Docker 
+systemctl daemon-reload
+systemctl restart docker
+
+# pull all images
+echo "pull mysql image..."
+docker pull mysql:5.7
+
+echo "pull redis image..."
+docker pull redis
+
+
+# 启动 redis
+docker run --name redis \
+    -p 6379:6379 \
+    -v /data/redis/data:/data \
+    -v /data/redis/conf:/etc/redis \
+    -d redis:latest \
+    redis-server /etc/redis/redis.conf
+
+# 启动 mysql 
+docker run -d --name=mysql \
+    -v /data/mysql/log:/var/log/mysql \
+    -v /data/mysql/data:/var/lib/mysql \
+    -v /data/mysql/conf:/etc/mysql \
+    -v /data/mysql/init:/docker-entrypoint-initdb.d \
+    -p 3306:3306 \
+    -e MYSQL_ROOT_PASSWORD=root \
+    -e MYSQL_DATABASE=mysql \
+    mysql:5.7
+
+if [ -n "$(docker ps -aq --filter name=redis)" ]; then
+    echo "redis running!"
+else 
+    echo "redis installation failed"
+fi
+
+if [ -n "$(docker ps -aq --filter name=mysql)" ]; then
+    echo "mysql running!"
+else 
+    echo "mysql installation failed"
+fi
+
+echo "DONE"
+~~~
+
+## upgrade-server.sh
+这是升级web服务器的脚本，前提是已经安装过web服务器
+~~~
+#!/bin/bash
+
+read -r -p "upgrade jar package in this server[Y/N]>" answer
+case $answer in
+Y|y)
+    echo "fine,let's continue"
+    ;;
+*)
+    exit
+    ;;
+esac
+
+if [ ! -n "$1" ] || [ ! -n "$2" ] || [ ! -n "$3" ]; then
+    echo "please input [jar source directory,local ip,server listen port], for example: /package 192.168.180.3 19999"
+    exit 1
+fi
+
+if [ ! "$(docker -v)" ]; then
+    echo "docker not installed"
+    exit 1
+fi
+
+CON=`docker image ls 'jdk:1.8' | wc -l`
+
+if [ $CON -lt 1 ]; then
+    echo "not found jdk:1.8 image "
+    exit
+fi
+
+CON=$(find $1 -type f -name "*.jar" -print | wc -l)
+if [ $CON -ne 1 ];then
+    echo "the number of jar packages must be equal to 1 in directory: $1"
+    exit
+fi
+
+jar_file=$(find $1 -type f -name "*.jar")
+jar_filename=$(basename $jar_file)
+echo "found jar package name: ${jar_filename}"
+
+echo "listen port: $3"
+
+# 删除旧的容器
+if [ -n "$(docker ps -aq --filter name=outdoor)" ];then
+    docker stop outdoor
+    docker rm outdoor
+fi
+
+# 复制jar 包
+rm -rf /data/server/jar
+mkdir -p /data/server/jar
+
+cp -Rf $1/* /data/server/jar
+
+sed -i s/{ip}/$2/g /data/server/jar/application.yml
+sed -i s/{port}/$3/g /data/server/jar/application.yml
+
+# 启动 java 容器
+docker  run -d --name outdoor \
+    --restart=always  \
+    -p $3:$3 \
+    -v /data/server/appfiles:/home/appfiles \
+    -v /data/server/logs:/logs \
+    -v /data/server/jar:/app \
+    jdk:1.8 /bin/bash -c "cd /app && java -jar ${jar_filename}"
+
+if [ -n "$(docker ps -aq --filter name=outdoor)" ]; then
+    echo "outdoor running!"
+else
+    echo "outdoor not running,upgrade failed"
+fi
+
+echo "DONE"
+
+~~~
+
+## setup-server-with-db.sh
+在一个虚拟主机中安装所有，包含web server ，mysql，redis
+~~~
+#!/bin/bash
+
+function docker_install()
+{
+	echo "check docker exist......"
+	docker -v
+    if [ $? -eq  0 ]; then
+        echo "docker installed already"
+    else
+    	echo "prepare install docker..."
+        curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
+        echo "docker install done"
+    fi
+}
+
+read -r -p "install with mysql and redis in this server[Y/N]>" answer
+case $answer in
+    Y|y)
+        echo "fine,let's continue"
+        ;;
+    *)
+        exit 1
+        ;;
+esac
+
+if [ ! -n "$1" ] || [ ! -n "$2" ] || [ ! -n "$3" ]; then
+    echo "please input [jar source directory,local ip,server listen port], for example: /package 192.168.180.3 19999"
+    exit 1
+fi
+
+if [ -n "$(docker -v)" ] && [ -n "$(docker ps -aq --filter name=outdoor)" ];then
+    echo "container [outdoor] running,please use upgrade shell"
+    exit 1
+fi
+
+CON=$(find $1 -type f -name "*.jar" -print | wc -l)
+if [ $CON -ne 1 ]; then
+    echo "the number of jar packages must be equal to 1 in directory: $1"
+    exit 1
+fi
+
+jar_file=$(find $1 -type f -name "*.jar")
+jar_filename=$(basename $jar_file)
+echo "found jar package name: ${jar_filename}"
+
+echo "listen port: $3"
+
+cp sources.list /etc/apt/sources.list
+
+# 安装常用工具
+apt-get update
+apt-get -y install apt-utils gnupg ca-certificates procps net-tools wget curl vim unzip tcpdump
+
+# 内核优化
+echo "fs.file-max=102400" >> /etc/sysctl.conf
+echo "root soft nofile 204800" >> /etc/security/limits.conf
+echo "root hard nofile 204800" >> /etc/security/limits.conf
+echo "evan soft nofile 204800" >> /etc/security/limits.conf
+echo "evan hard nofile 204800" >> /etc/security/limits.conf
+
+sysctl -p
+
+# 创建容器虚拟卷
+mkdir -p /data/redis/data
+mkdir -p /data/redis/conf
+mkdir -p /data/mysql/conf
+mkdir -p /data/mysql/init
+
+mkdir -p /data/server/logs
+mkdir -p /data/server/appfiles
+mkdir -p /data/server/jar
+
+# 复制一些容器所需的配置
+cp redis.conf /data/redis/conf/redis.conf
+cp daemon.json /etc/docker/daemon.json
+cp my.conf /data/mysql/conf/my.conf
+
+# 复制jar 包
+cp -Rf $1/* /data/server/jar
+
+cp init.sql /data/mysql/init
+
+sed -i s/{ip}/$2/g /data/server/jar/application.yml
+sed -i s/{port}/$3/g /data/server/jar/application.yml
+
+
+# 从阿里云安装 Docker CE
+docker_install
+
+if [ ! "$(docker -v)" ]; then
+    echo "docker not installed"
+    rm -rf /data
+    exit 1
+fi
+
+# 重启 Docker 
+systemctl daemon-reload
+systemctl restart docker
+
+# pull all images
+docker pull mysql:5.7
+
+docker pull redis
+
+
+# 启动 redis
+docker run --name redis \
+    -p 6379:6379 \
+    -v /data/redis/data:/data \
+    -v /data/redis/conf:/etc/redis \
+    -d redis:latest \
+    redis-server /etc/redis/redis.conf
+
+# 启动 mysql 
+docker run -d --name=mysql \
+    -v /data/mysql/log:/var/log/mysql \
+    -v /data/mysql/data:/var/lib/mysql \
+    -v /data/mysql/conf:/etc/mysql \
+    -v /data/mysql/init:/docker-entrypoint-initdb.d \
+    -p 3306:3306 \
+    -e MYSQL_ROOT_PASSWORD=root \
+    -e MYSQL_DATABASE=mysql \
+    mysql:5.7
+
+docker build -t jdk:1.8 .
+
+# 启动 java 服务
+docker  run -d --name outdoor \
+    --restart=always  \
+    -p $3:$3 \
+    -v /data/server/appfiles:/home/appfiles \
+    -v /data/server/logs:/logs \
+    -v /data/server/jar:/app \
+    jdk:1.8 /bin/bash -c "cd /app && java -jar ${jar_filename}"
+
+
+if [ -n "$(docker ps -aq --filter name=redis)" ]; then
+    echo "redis running!"
+else 
+    echo "redis installation failed"
+fi
+
+if [ -n "$(docker ps -aq --filter name=mysql)" ]; then
+    echo "mysql running!"
+else 
+    echo "mysql installation failed"
+fi
+
+if [ -n "$(docker ps -aq --filter name=outdoor)" ]; then
+    echo "outdoor running!"
+else
+    echo "outdoor not running,installation failed"
+fi
+
+echo "DONE"
+
+~~~
