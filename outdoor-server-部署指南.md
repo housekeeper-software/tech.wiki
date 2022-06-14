@@ -24,7 +24,7 @@ redis.conf  : redis配置文件
 setup.sh    ：初次安装脚本
 sources.list: debian清华源
 upgrade.sh  : 升级脚本
-setup-remote-db.sh ：最小化安装脚本，不包含redis，mysql
+setup-no-db.sh ：最小化安装脚本，不包含redis，mysql
 setup-db.sh ：仅仅安装mysql , redis ，实际项目上的部署，mysql和redis是独立服务器部署
 ~~~
 
@@ -47,9 +47,9 @@ pack包由研发部门提供，可以以任意方式压缩。安装时需要解�
 
 # 最小化安装，不包含mysql，redis
 ~~~
-首次安装使用 setup-remote-db.sh
+首次安装使用 setup-no-db.sh
 具体命令行：
-./setup-remote-db.sh /package 192.168.180.3 19999
+./setup-no-db.sh /package 192.168.180.3 19999
 总计需要三个参数:
 1. /package 就是jar所在的目录名
 2. 192.168.180.3 ：就是redis,mysql所在服务器的ip地址
