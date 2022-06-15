@@ -559,3 +559,12 @@ ENV JRE_HOME=/usr/local/jdk1.8.0_221/jre
 ENV PATH=$JAVA_HOME/bin:$JRE_HOME/bin:$PATH
 ENV CLASSPATH=.:$JAVA_HOME/lib/dt.jar:$JAVA_HOME/lib/tools.jar
 ~~~
+
+# docker 常用命令
+~~~
+docker ps -a ： 查看正在运行的容器
+docker ps -aq --filter name=redis  ：查看redis是否运行
+docker stop outdoor  : 停止outdoor的容器
+docker start outdoor ： 启动outdoor的容器
+docker logs outdoor -f : 查看outdoor容器的日志输出
+~~~
