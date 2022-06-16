@@ -50,7 +50,7 @@ int src_h：   剪裁区域的高
 int src_sw：  这个是原图的宽度，跟剪裁宽度没有关系，一般称为行距
 int src_sh：  这是原图的高度，跟剪裁高度没有关系
 int src_format：原图的格式，具体参考SDK中的定义
-int tranform： 图像变换，旋转，镜像等，没有这个变换，直接给0
+int tranform： 图像变换，旋转，镜像等，不做任何变换就直接给0
 int dst_w：    目标图像的宽度
 int dst_h：    图标图像的高度
 int dst_sw：   目标图像的虚宽，一般等于目标图像的宽度
