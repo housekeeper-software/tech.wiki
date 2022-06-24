@@ -151,7 +151,8 @@ public class StreamChannelInitializer extends ChannelInitializer<SocketChannel> 
 
 # 如果在nginx或者Haproxy之后，需要处理haproxy协议
 ~~~
-如果我们的应用需要知道对端真实IP的话，需要处理上述协议,并在负载均衡中配置ip forward
+如果我们的应用需要知道对端真实IP的话，需要处理上述协议,并在负载均衡中配置ip forward  
+注意，这里实现的trydecode，也就是说，如果没有发现haproxy协议头，不影响后续的解码
 
 package com.starsoftcomm.transport.tcp;
 import io.netty.buffer.ByteBuf;
