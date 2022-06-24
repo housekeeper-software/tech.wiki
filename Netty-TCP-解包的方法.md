@@ -215,3 +215,10 @@ public class HAProxyMessageDetector extends ChannelInboundHandlerAdapter {
         }
     }
 ~~~
+
+# 立即发送
+~~~
+tcp协议栈可能会优化发包算法，比如将多个小包合并一起发送。此刻会带来问题，比如心跳包提交给协议栈，但不会立即发送，容易引起掉线。
+所以，我们设置如下：
+.childOption(ChannelOption.TCP_NODELAY, true)
+~~~
