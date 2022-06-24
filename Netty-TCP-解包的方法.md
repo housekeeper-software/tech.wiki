@@ -89,10 +89,11 @@ import java.util.List;
 public class StreamMessageDecoder extends ByteToMessageDecoder {
     @Override
     protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) {
+        //这里需要循环处理，可能一次收到多个完整的包，这是有可能发生的，所谓的粘包
         while (true) {
             StreamPacket packet = StreamPacket.decode(in);
             if (packet == null)
-                break;
+                break; //没有完整包，我们结束本次解码
             out.add(packet);
         }
     }
