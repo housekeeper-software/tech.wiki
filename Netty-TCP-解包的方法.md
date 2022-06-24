@@ -31,7 +31,7 @@ publci class StreamPacket{
   实现 decode方法:
   public static StreamPacket decode(ByteBuf in){
      if(in.readableBytes() < NET_PACKET_HEADER_LEN)
-       return; //小于最小包长度，需要继续等待更多数据
+       return null; //小于最小包长度，需要继续等待更多数据
      
      //我们保存当前的读指标，如果下面发现包并不完整，我们还需要恢复这个指标
      int readerIndex = in.readerIndex();
