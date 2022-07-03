@@ -12,6 +12,8 @@ ffmpeg -re  -rtsp_transport tcp -threads 1 -buffer_size 1024000 -max_delay 50000
 这里假设 rtsp流是 h265，我们转为h264然后推流
 -g 30，表示30帧输出一个关键帧，这样可能有效的降低观看端延迟
 此种方式比较耗费CPU资源，包含265解码，h264编码，所以，网关最好有GPU
+
+D:\ffmpeg\bin\ffmpeg.exe -re -rtsp_transport tcp -i "rtsp://192.168.19.102:9090/dss/monitor/params?cameraid=1000112$0&substream=1" -f flv -vcodec libx264 -vprofile baseline -acodec aac -ar 44100 -strict -2 -ac 1 -f flv -s 1280x720 -q 10 "rtmp://localhost:1935/mylive/1"
 ~~~
 
 # 从rtsp拉流直接推流
@@ -19,6 +21,8 @@ ffmpeg -re  -rtsp_transport tcp -threads 1 -buffer_size 1024000 -max_delay 50000
 ./ffmpeg -i rtsp://admin:ssc82893388@192.168.180.200:554/Streaming/Channels/102 -vcodec copy -acodec copy -f flv -y rtmp://192.168.180.67/live/livestream
 如果摄像头输出h264，可以直接推流，无需转码，此种方式CPU占用很低，因为只是收包再打包而已。
 ~~~
+
+
 
 # SRS 配置
 ~~~
