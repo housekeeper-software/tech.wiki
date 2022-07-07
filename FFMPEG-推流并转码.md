@@ -58,4 +58,5 @@ ffmpeg -i input.mpg -vf scale=iw*0.9:ih*0.9 output.mp4
 # 参考 
 ~~~
 https://www.jishuchi.com/read/ffmpeg-basics/12475
+https://developer.nvidia.com/zh-cn/blog/nvidia-ffmpeg-transcoding-guide/
 ~~~
