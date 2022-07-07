@@ -45,7 +45,7 @@ ffmpeg -rtsp_transport tcp -i rtsp://admin:ssc82893388@192.168.180.66:554/Stream
 
 # 在未知源分辨率的情况下设置目标分辨率
 ~~~
-ffmpeg -i 1.mp4 -strict -2 -vf scale=-1:480 4.mp4 
+ffmpeg -i 1.mp4 -strict -2 -vf scale=-2:480 4.mp4 
 表示，指定高度为480，但宽度根据480同比缩放
 
 对输入视频成比例缩放
