@@ -32,3 +32,11 @@ candidate $CANDIDATE;默认为本机ip
 推流端用 ffmpeg， 推rtmp流到srs，srs转换为webrtc
 ~~~
 
+# FFMPEG 参数
+~~~
+-rtsp_transport tcp:用tcp拉流，默认用udp拉流
+-max_delay 1000 延迟( 微妙)
+
+
+ffmpeg -rtsp_transport tcp -i rtsp://admin:ssc82893388@192.168.180.66:554/Streaming/Channels/101 -vcodec libx264 -preset ultrafast -tune zerolatency -b:v 400k -r 25 -s 640x480  -g 30 -max_delay 100 -f flv -y rtmp://192.168.180.70:1935/live/123456
+~~~
