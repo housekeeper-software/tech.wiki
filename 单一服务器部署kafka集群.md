@@ -7,6 +7,8 @@ if [ -d "kafka" ]; then
     docker-compose kill
     docker-compose rm -f
     cd ..
+else
+    mkdir kafka
 fi
 
 if [ -d "zookeeper" ]; then
@@ -14,6 +16,8 @@ if [ -d "zookeeper" ]; then
     docker-compose kill
     docker-compose rm -f
     cd ..
+else
+    mkdir zookeeper
 fi
 
 rm -rf /usr/local/kafka
@@ -24,9 +28,6 @@ for m in $brokers; do
     mkdir -p /usr/local/kafka/$m/config
     cp ./log4j.properties /usr/local/kafka/$m/config
 done
-
-mkdir zookeeper
-mkdir kafka
 
 cp ./zk_docker-compose.yml ./zookeeper/docker-compose.yml
 cp ./kafka_docker-compose.yml ./kafka/docker-compose.yml
@@ -47,6 +48,7 @@ cd ./kafka
 docker-compose up -d
 cd ..
 echo "DONE"
+
 
 ~~~
 
@@ -135,6 +137,7 @@ services:
   environment:
    KAFKA_BROKER_ID: 1
    KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+   KAFKA_CREATE_TOPICS: "coocare.message:3:1"
    KAFKA_LISTENERS: PLAINTEXT://broker1:9092
    KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://192.168.180.70:9091
    KAFKA_ADVERTISED_HOST_NAME: 192.168.180.70
@@ -162,6 +165,7 @@ services:
   environment:
    KAFKA_BROKER_ID: 2
    KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+   KAFKA_CREATE_TOPICS: "coocare.message:3:1"   
    KAFKA_LISTENERS: PLAINTEXT://broker2:9092
    KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://192.168.180.70:9092
    KAFKA_ADVERTISED_HOST_NAME: 192.168.180.70
@@ -188,7 +192,8 @@ services:
    - "9093:9092"
   environment:
    KAFKA_BROKER_ID: 3
-   KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'   
+   KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+   KAFKA_CREATE_TOPICS: "coocare.message:3:1"   
    KAFKA_LISTENERS: PLAINTEXT://broker3:9092
    KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://192.168.180.70:9093
    KAFKA_ADVERTISED_HOST_NAME: 192.168.180.70
