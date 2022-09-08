@@ -2,6 +2,8 @@
 ~~~
 docker pull zookeeper
 docker pull wurstmeister/kafka
+
+https://github.com/robcowart/docker_compose_cookbook/blob/master/confluent_kafka_oss/docker-compose.yml
 ~~~
 
 # 启动zk
