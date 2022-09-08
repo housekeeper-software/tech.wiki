@@ -36,13 +36,6 @@ log4j.appender.stdout.layout.ConversionPattern=%d %p [%c] - %m%n
 
 ~~~
 
-# 配置 consumer.properties
-~~~
-在 /usr/local/kafka/config目录添加
-group.id=hp_coocare
-
-~~~
-
 # 修改 server.properties
 ~~~
 我们只有一台broker，所以要在server.properties增加如下内容
@@ -71,12 +64,17 @@ services:
     expose:
       - "9092"
     environment:
-      KAFKA_CREATE_TOPICS: "sarama_topic:2:1"
-      KAFKA_ADVERTISED_LISTENERS: INSIDE://kafka:9092,OUTSIDE://localhost:9093
+      KAFKA_BROKER_ID: 0
+      KAFKA_CREATE_TOPICS: "coocare.message:1:1"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_ADVERTISED_LISTENERS: INSIDE://kafka:9092,OUTSIDE://192.168.180.70:9093
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT
       KAFKA_LISTENERS: INSIDE://0.0.0.0:9092,OUTSIDE://0.0.0.0:9093
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
+    volumes:
+      - /usr/local/kafka/log:/kafka/kafka\-logs\-broker3
+      - /usr/local/kafka/config:/opt/kafka/config         
     restart: always
     container_name: kafka
 ~~~
