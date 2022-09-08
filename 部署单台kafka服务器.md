@@ -42,3 +42,9 @@ log4j.appender.stdout.layout.ConversionPattern=%d %p [%c] - %m%n
 group.id=hp_coocare
 
 ~~~
+
+# 修改 server.properties
+~~~
+offsets.topic.replication.factor=1
+default.replication.factor=1
+~~~
