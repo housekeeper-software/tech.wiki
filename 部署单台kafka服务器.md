@@ -68,7 +68,7 @@ services:
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
     volumes:
-      - /usr/local/kafka/log:/kafka/kafka\-logs\-broker3
+      - /usr/local/kafka/logs:/kafka/kafka-logs-1
       - /usr/local/kafka/config:/opt/kafka/config         
     restart: always
     container_name: kafka
