@@ -15,6 +15,7 @@ docker run -d --name kafka -p 9092:9092 \
 --link zookeeper \
 -e KAFKA_BROKER_ID=0 \
 -e KAFKA_AUTO_CREATE_TOPICS_ENABLE=true \
+-e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \
 -e KAFKA_CREATE_TOPICS="coocare.message" \
 -e KAFKA_ZOOKEEPER_CONNECT=192.168.180.70:2181 \
 -e KAFKA_ADVERTISED_HOST_NAME=192.168.180.70 \
@@ -32,16 +33,8 @@ log4j.rootLogger=INFO, stdout
 log4j.appender.stdout=org.apache.log4j.ConsoleAppender
 log4j.appender.stdout.layout=org.apache.log4j.PatternLayout
 log4j.appender.stdout.layout.ConversionPattern=%d %p [%c] - %m%n
-
-
 ~~~
 
-# 修改 server.properties
-~~~
-我们只有一台broker，所以要在server.properties增加如下内容
-offsets.topic.replication.factor=1
-default.replication.factor=1
-~~~
 
 # 使用 docker-compose部署
 ~~~
