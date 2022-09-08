@@ -45,6 +45,7 @@ group.id=hp_coocare
 
 # 修改 server.properties
 ~~~
+我们只有一台broker，所以要在server.properties增加如下内容
 offsets.topic.replication.factor=1
 default.replication.factor=1
 ~~~
