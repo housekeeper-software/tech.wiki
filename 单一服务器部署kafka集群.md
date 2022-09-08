@@ -67,7 +67,7 @@ services:
   volumes: # 挂载数据卷
    - /usr/local/zookeeper/zoo1/data:/data
    - /usr/local/zookeeper/zool/datalog:/datalog
-   - /usr/local/zookeeper/zool/conf:/conf
+   - /etc/localtime:/etc/localtime   
   environment:
    TZ: Asia/Shanghai
    ZOO_MY_ID: 1 # 节点ID
@@ -88,7 +88,7 @@ services:
   volumes:
    -  /usr/local/zookeeper/zoo2/data:/data
    -  /usr/local/zookeeper/zoo2/datalog:/datalog
-   -  /usr/local/zookeeper/zoo2/conf:/conf   
+   - /etc/localtime:/etc/localtime    
   environment:
    TZ: Asia/Shanghai
    ZOO_MY_ID: 2
@@ -109,7 +109,7 @@ services:
   volumes:
    -  /usr/local/zookeeper/zoo3/data:/data
    -  /usr/local/zookeeper/zoo3/datalog:/datalog
-   -  /usr/local/zookeeper/zoo3/conf:/conf     
+   - /etc/localtime:/etc/localtime      
   environment:
    TZ: Asia/Shanghai
    ZOO_MY_ID: 3
@@ -180,6 +180,7 @@ services:
    - /usr/local/kafka/broker2/docker.sock:/var/run/docker.sock  
    - /usr/local/kafka/broker2/kafka:/kafka
    - /usr/local/kafka/broker2/config:/opt/kafka/config
+   - /etc/localtime:/etc/localtime   
   external_links: # 连接本compose文件以外的container
   - zoo1
   - zoo2
@@ -208,7 +209,8 @@ services:
   volumes:
    - /usr/local/kafka/broker3/docker.sock:/var/run/docker.sock    
    - /usr/local/kafka/broker3/kafka:/kafka
-   - /usr/local/kafka/broker3/config:/opt/kafka/config   
+   - /usr/local/kafka/broker3/config:/opt/kafka/config
+   - /etc/localtime:/etc/localtime    
   external_links: # 连接本compose文件以外的container
   - zoo1
   - zoo2
