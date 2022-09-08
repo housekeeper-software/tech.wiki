@@ -1,9 +1,56 @@
-#  创建虚拟网络
+#  使用批处理
 ~~~
-docker network create --driver bridge --subnet 172.23.0.0/16 --gateway 172.23.0.1 zoo_kafka
+#!/bin/bash
+
+if [ -d "kafka" ]; then
+    cd ./kafka
+    docker-compose kill
+    docker-compose rm -f
+    cd ..
+fi
+
+if [ -d "zookeeper" ]; then
+    cd ./zookeeper
+    docker-compose kill
+    docker-compose rm -f
+    cd ..
+fi
+
+rm -rf /usr/local/kafka
+rm -rf /usr/local/zookeeper
+
+brokers="broker1 broker2 broker3"
+for m in $brokers; do
+    mkdir -p /usr/local/kafka/$m/config
+    cp ./log4j.properties /usr/local/kafka/$m/config
+done
+
+mkdir zookeeper
+mkdir kafka
+
+cp ./zk_docker-compose.yml ./zookeeper/docker-compose.yml
+cp ./kafka_docker-compose.yml ./kafka/docker-compose.yml
+
+network=$(docker network ls -f name=zoo_kafka | grep -v grep | wc -l)
+if [ $network -lt 2 ]; then
+    echo "create bridge zoo_kafka"
+    docker network create --driver bridge --subnet 172.23.0.0/16 --gateway 172.23.0.1 zoo_kafka
+else
+    echo "bridge zoo_kafa exist already"
+fi
+
+cd ./zookeeper
+docker-compose up -d
+
+cd ..
+cd ./kafka
+docker-compose up -d
+cd ..
+echo "DONE"
+
 ~~~
 
-# 部署 zookeeper
+# zk_docker-compose.yml
 ~~~
 version: '2'
 services:
@@ -16,8 +63,8 @@ services:
   ports: # 端口
    - 2181:2181
   volumes: # 挂载数据卷
-   - /mq/docker/zk/zoo1/data:/data
-   - /mq/docker/zk/zoo1/datalog:/datalog 
+   - /usr/local/zookeeper/zoo1/data:/data
+   - /usr/local/zookeeper/zool/datalog:/datalog 
   environment:
    TZ: Asia/Shanghai
    ZOO_MY_ID: 1 # 节点ID
@@ -36,8 +83,8 @@ services:
   ports:
    - 2182:2181
   volumes:
-   -  /mq/docker/zk/zoo2/data:/data
-   -  /mq/docker/zk/zoo2/datalog:/datalog
+   -  /usr/local/zookeeper/zoo2/data:/data
+   -  /usr/local/zookeeper/zoo2/datalog:/datalog
   environment:
    TZ: Asia/Shanghai
    ZOO_MY_ID: 2
@@ -56,8 +103,8 @@ services:
   ports:
    - 2183:2181
   volumes:
-   -  /mq/docker/zk/zoo3/data:/data
-   -  /mq/docker/zk/zoo3/datalog:/datalog
+   -  /usr/local/zookeeper/zoo3/data:/data
+   -  /usr/local/zookeeper/zoo3/datalog:/datalog
   environment:
    TZ: Asia/Shanghai
    ZOO_MY_ID: 3
@@ -73,9 +120,9 @@ networks:
    name: zoo_kafka
 
 ~~~
-# 部署kafka
+# kafka_docker-compose.yml
 ~~~
-version: '2'
+version: '3.7'
 services:
  broker1:
   image: wurstmeister/kafka
@@ -94,9 +141,8 @@ services:
    KAFKA_ADVERTISED_PORT: 9091
    KAFKA_ZOOKEEPER_CONNECT: zoo1:2181,zoo2:2181,zoo3:2181
   volumes:
-   - /var/run/docker.sock:/var/run/docker.sock
-   - /mq/docker/kafka/broker1/log:/kafka/kafka\-logs\-broker1
-   - /mq/docker/kafka/broker1/config:/opt/kafka/config
+   - /usr/local/kafka/broker1/log:/kafka/kafka\-logs\-broker1
+   - /usr/local/kafka/broker1/config:/opt/kafka/config
   external_links:
   - zoo1
   - zoo2
@@ -122,9 +168,8 @@ services:
    KAFKA_ADVERTISED_PORT: 9092
    KAFKA_ZOOKEEPER_CONNECT: zoo1:2181,zoo2:2181,zoo3:2181
   volumes:
-   - /var/run/docker.sock:/var/run/docker.sock
-   - /mq/docker/kafka/broker2/log:/kafka/kafka\-logs\-broker2
-   - /mq/docker/kafka/broker2/config:/opt/kafka/config
+   - /usr/local/kafka/broker2/log:/kafka/kafka\-logs\-broker2
+   - /usr/local/kafka/broker2/config:/opt/kafka/config
   external_links: # 连接本compose文件以外的container
   - zoo1
   - zoo2
@@ -150,9 +195,8 @@ services:
    KAFKA_ADVERTISED_PORT: 9093
    KAFKA_ZOOKEEPER_CONNECT: zoo1:2181,zoo2:2181,zoo3:2181
   volumes:
-   - /var/run/docker.sock:/var/run/docker.sock
-   - /mq/docker/kafka/broker3/log:/kafka/kafka\-logs\-broker3
-   - /mq/docker/kafka/broker3/config:/opt/kafka/config   
+   - /usr/local/kafka/broker3/log:/kafka/kafka\-logs\-broker3
+   - /usr/local/kafka/broker3/config:/opt/kafka/config   
   external_links: # 连接本compose文件以外的container
   - zoo1
   - zoo2
@@ -190,7 +234,7 @@ networks:
    name: zoo_kafka
 ~~~
 
-# 创建log4j.properties
+# log4j.properties
 ~~~
 log4jproperties
 log4j.rootLogger=INFO, stdout
@@ -198,16 +242,4 @@ log4j.appender.stdout=org.apache.log4j.ConsoleAppender
 log4j.appender.stdout.layout=org.apache.log4j.PatternLayout
 log4j.appender.stdout.layout.ConversionPattern=%d %p [%c] - %m%n
 将这个文件复制到指定容器的config目录
-~~~
-
-# 创建 consumer.properties
-~~~
-group.id=hp_coocare
-将这个文件复制到指定容器的config目录
-~~~
-
-# 最后
-~~~
-docker-compose up -d
-重新创建容器
 ~~~
