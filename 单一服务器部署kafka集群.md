@@ -54,7 +54,7 @@ echo "DONE"
 
 # zk_docker-compose.yml
 ~~~
-version: '2'
+version: '3.1'
 services:
  zoo1:
   image: zookeeper:latest # 镜像名称
@@ -66,7 +66,8 @@ services:
    - 2181:2181
   volumes: # 挂载数据卷
    - /usr/local/zookeeper/zoo1/data:/data
-   - /usr/local/zookeeper/zool/datalog:/datalog 
+   - /usr/local/zookeeper/zool/datalog:/datalog
+   - /usr/local/zookeeper/zool/conf:/conf
   environment:
    TZ: Asia/Shanghai
    ZOO_MY_ID: 1 # 节点ID
@@ -87,6 +88,7 @@ services:
   volumes:
    -  /usr/local/zookeeper/zoo2/data:/data
    -  /usr/local/zookeeper/zoo2/datalog:/datalog
+   -  /usr/local/zookeeper/zoo2/conf:/conf   
   environment:
    TZ: Asia/Shanghai
    ZOO_MY_ID: 2
@@ -107,6 +109,7 @@ services:
   volumes:
    -  /usr/local/zookeeper/zoo3/data:/data
    -  /usr/local/zookeeper/zoo3/datalog:/datalog
+   -  /usr/local/zookeeper/zoo3/conf:/conf     
   environment:
    TZ: Asia/Shanghai
    ZOO_MY_ID: 3
@@ -144,8 +147,10 @@ services:
    KAFKA_ADVERTISED_PORT: 9091
    KAFKA_ZOOKEEPER_CONNECT: zoo1:2181,zoo2:2181,zoo3:2181
   volumes:
-   - /usr/local/kafka/broker1/log:/kafka/kafka\-logs\-broker1
+   - /usr/local/kafka/broker1/docker.sock:/var/run/docker.sock
+   - /usr/local/kafka/broker1/kafka:/kafka
    - /usr/local/kafka/broker1/config:/opt/kafka/config
+   - /etc/localtime:/etc/localtime
   external_links:
   - zoo1
   - zoo2
@@ -172,7 +177,8 @@ services:
    KAFKA_ADVERTISED_PORT: 9092
    KAFKA_ZOOKEEPER_CONNECT: zoo1:2181,zoo2:2181,zoo3:2181
   volumes:
-   - /usr/local/kafka/broker2/log:/kafka/kafka\-logs\-broker2
+   - /usr/local/kafka/broker2/docker.sock:/var/run/docker.sock  
+   - /usr/local/kafka/broker2/kafka:/kafka
    - /usr/local/kafka/broker2/config:/opt/kafka/config
   external_links: # 连接本compose文件以外的container
   - zoo1
@@ -200,7 +206,8 @@ services:
    KAFKA_ADVERTISED_PORT: 9093
    KAFKA_ZOOKEEPER_CONNECT: zoo1:2181,zoo2:2181,zoo3:2181
   volumes:
-   - /usr/local/kafka/broker3/log:/kafka/kafka\-logs\-broker3
+   - /usr/local/kafka/broker3/docker.sock:/var/run/docker.sock    
+   - /usr/local/kafka/broker3/kafka:/kafka
    - /usr/local/kafka/broker3/config:/opt/kafka/config   
   external_links: # 连接本compose文件以外的container
   - zoo1
