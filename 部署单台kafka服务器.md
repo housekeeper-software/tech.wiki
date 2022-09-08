@@ -1,0 +1,44 @@
+# 先拉镜像
+~~~
+docker pull zookeeper
+docker pull wurstmeister/kafka
+~~~
+
+# 启动zk
+~~~
+docker run -d --name zookeeper -p 2181:2181 -v /usr/local/zookeeper/data:/data -v /usr/local/zookeeper/log:/datalog zookeeper
+~~~
+
+#启动 kafka
+~~~
+docker run -d --name kafka -p 9092:9092 \
+--link zookeeper \
+-e KAFKA_BROKER_ID=0 \
+-e KAFKA_AUTO_CREATE_TOPICS_ENABLE=true \
+-e KAFKA_CREATE_TOPICS="coocare.message" \
+-e KAFKA_ZOOKEEPER_CONNECT=192.168.180.70:2181 \
+-e KAFKA_ADVERTISED_HOST_NAME=192.168.180.70 \
+-e KAFKA_ADVERTISED_PORT=9092  \
+-e KAFKA_LOG_DIRS=/kafka/kafka-logs-1 \
+-v /usr/local/kafka/logs:/kafka/kafka-logs-1  \
+-v /usr/local/kafka/config:/opt/kafka/config \
+wurstmeister/kafka
+~~~
+
+# 配置log4j.properties
+~~~
+在 /usr/local/kafka/config目录添加
+log4j.rootLogger=INFO, stdout
+log4j.appender.stdout=org.apache.log4j.ConsoleAppender
+log4j.appender.stdout.layout=org.apache.log4j.PatternLayout
+log4j.appender.stdout.layout.ConversionPattern=%d %p [%c] - %m%n
+
+
+~~~
+
+# 配置 consumer.properties
+~~~
+在 /usr/local/kafka/config目录添加
+group.id=hp_coocare
+
+~~~
