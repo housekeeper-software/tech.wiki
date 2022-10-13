@@ -1,3 +1,4 @@
+~~~
 sudo service network-manager stop
 //停止NetworkManager
 sudo rm /var/lib/NetworkManager/NetworkManager.state
@@ -8,4 +9,5 @@ sudo gedit /etc/NetworkManager/NetworkManager.conf
 //将 /etc/NetworkManager/NetworkManager.conf 文件中的false改为true
 sudo service network-manager restart
 // 最后重新启动
+~~~
 
