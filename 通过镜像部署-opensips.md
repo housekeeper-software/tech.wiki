@@ -25,6 +25,5 @@ docker exec -it sip /bin/bash
 
 # 添加测试账号
 ~~~
-docker exec -it sip /bin/bash
-opensipsctl add test001 ssc82893388
+docker exec sip sh -c "opensipsctl add test001 ssc82893388"
 ~~~
