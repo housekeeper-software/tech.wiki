@@ -1,8 +1,12 @@
+# 配置环境
+~~~
+解压 freeswitch_setup.tar.gz 到某个目录
+执行 ./setup 公网ip
+完成
+~~~
 # 启动镜像
 ~~~
-docker run -it --name=voip --net=host --restart=always -v /data/freeswitch:/etc/freeswitch registry.cn-shanghai.aliyuncs.com/smartlife-docker/freeswitch_voip:1.0 /bin/bash -c "freeswitch -nf"
 
-备注：
 -v 表示我们用主机的目录虚拟为容器的目录，这样方便修改，我们不需要将文件复制到容器，只在主机上修改即可。然后执行：
 docker exec -it voip /bin/bash -c "fs_cli -x reloadxml"
 
@@ -48,13 +52,15 @@ ENV APT_KEY_DONT_WARN_ON_DANGEROUS_USAGE=1
 
 ADD sources.list /etc/apt/sources.list
 
-RUN apt -y update && apt -y install gnupg2 wget lsb-release  procps net-tools vim
-
+RUN apt-get update && \
+    apt-get -y install apt-utils lsb-release gnupg ca-certificates wget curl \
+    && apt-get -y clean
 
 #https://freeswitch.org/confluence/display/FREESWITCH/Debian
+
 RUN wget --http-user=$USER --http-password=$PASSWORD -O /usr/share/keyrings/signalwire-freeswitch-repo.gpg https://freeswitch.signalwire.com/repo/deb/debian-release/signalwire-freeswitch-repo.gpg
 
-RUN echo "machine freeswitch.signalwire.com login $USER password $PASSWORD" > /etc/apt/auth.conf
+RUN echo "machine freeswitch.signalwire.com login jingxi password pat_5ziLNLjBysUwu2iEK2XMyuVM" > /etc/apt/auth.conf
 
 RUN echo "deb [signed-by=/usr/share/keyrings/signalwire-freeswitch-repo.gpg] https://freeswitch.signalwire.com/repo/deb/debian-release/ `lsb_release -sc` main" > /etc/apt/sources.list.d/freeswitch.list
 
@@ -62,7 +68,13 @@ RUN echo "deb-src [signed-by=/usr/share/keyrings/signalwire-freeswitch-repo.gpg]
 
  
 
-RUN apt-get update && apt-get install -y freeswitch-meta-all
+RUN apt-get update \
+    && apt-get install -y freeswitch-meta-all \
+    && apt-get -y clean
+
+CMD ["freeswitch","-nf"]
+
+
 
 
 ~~~
