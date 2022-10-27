@@ -1,7 +1,7 @@
 # 配置环境
 ~~~
 解压 freeswitch_setup.tar.gz 到某个目录
-执行 ./setup 公网ip
+执行 ./setup 公网ip  电话号码
 完成
 ~~~
 # 说明
