@@ -77,3 +77,10 @@ CMD ["freeswitch","-nf"]
 
 
 ~~~
+
+# 调试
+~~~
+docker exec -it voip /bin/bash
+fs_cli
+show registrations #查看当前在线用户
+~~~
