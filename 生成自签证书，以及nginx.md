@@ -4,6 +4,11 @@ https://www.cnblogs.com/ximon/p/16020672.html
 https://juejin.cn/post/7054482275211149349
 ~~~
 
+# 一行命令创建自签证书
+~~~
+openssl req -newkey rsa:2048 -nodes -x509 -days 365 -keyout jingxi.key -out jingxi.crt -subj "/CN=<jingxi.com>" && sudo cat jingxi.crt jingxi.key >> jingxi.pem
+~~~
+
 # 备注 
 ~~~
 一般，简单起见，需要密码的地方我们将-passout pass:ssc82893388 设置为： -nodes, 表示密钥不需要密码
