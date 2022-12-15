@@ -15,7 +15,7 @@ package protocol;
 option optimize_for = LITE_RUNTIME;
 
 message MQMessage{
-	string id = 1;  //连接标识
+	string id = 1;  //连接标识(参考下文）
 	uint32 type = 2;  //消息类型，如下定义
         bool ack = 3;  //是否是回复消息，这个由zeromq定义的消息模式，我们使用 REQ/REP简单模型，回复包置ack=true
 	string extension = 4; //传输扩展消息，一般打包成json，websocket proxy第一个包会打包额外的信息给后端，见下文
@@ -61,6 +61,17 @@ ZMQ_TYPE_KILL:后端希望踢掉某个客户端连接
       - PROXY_WEBSOCKET_OPTIONS=ws,15888,0,30,100,,,
 ~~~
 
+# 连接标识
+~~~
+连接标识类似： 12123-01-122121,分为三段，中间以中横线分割。具体含义如下：   
+连接的序号-线程编号-服务器时间戳  
+连接序号是一个uint64(对应于Java long)的数字，一个不会重复的id用以标识一个客户端连接。由客户端连接创建之后websocket proxy分配。  
+线程编号：标识这个连接在哪个线程中处理。 
+服务器时间戳：用于判断服务器是否重启过。  
+这个字符串可以精确标识一个连接，直到其生命周期结束。  后端在收到一个包（通常是登录包之类的），应该用这个id标识这个连接，当后端需要发送消息给此连接时，
+需要设置消息的id字段。  
+websocket proxy会通过服务器时间戳来判断这个消息是否属于过期消息（比如websocket proxy重启过），如过期，则直接抛弃。否则将根据id查找到这个连接，并将消息转发给客户端。  
+有个例外是： ZMQ_TYPE_BROADCAST，此刻无需设置id。  
 # java端用法  
 ~~~
 java 在pom中引入： 
