@@ -72,6 +72,8 @@ ZMQ_TYPE_KILL:后端希望踢掉某个客户端连接
 需要设置消息的id字段。  
 websocket proxy会通过服务器时间戳来判断这个消息是否属于过期消息（比如websocket proxy重启过），如过期，则直接抛弃。否则将根据id查找到这个连接，并将消息转发给客户端。  
 有个例外是： ZMQ_TYPE_BROADCAST，此刻无需设置id。  
+~~~
+
 # java端用法  
 ~~~
 java 在pom中引入： 
@@ -87,7 +89,7 @@ java 在pom中引入：
             <artifactId>protobuf-java</artifactId>
             <version>3.17.3</version>
         </dependency>
-还要添加 ZMQMessage.java，这个在code(https://github.com/housekeeper-software/tech/blob/main/ZMQMessage.java)仓库中找到。  
+还要添加 ZMQMessage.java(https://github.com/housekeeper-software/tech/blob/main/ZMQMessage.java)。  
 以下是消费端的示例：
 
 import org.zeromq.SocketType;
@@ -132,4 +134,10 @@ public class ServerApplication {
     }
 }
 
+~~~
+
+# 性能测试
+~~~
+websocket proxy 单机可支持10万左右的连接  
+zeromq 在4核测试 10万条消息/s （消息长度 30 bytes)
 ~~~
