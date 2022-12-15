@@ -76,7 +76,7 @@ java 在pom中引入：
             <artifactId>protobuf-java</artifactId>
             <version>3.17.3</version>
         </dependency>
-还要添加 ZMQMessage.java，这个在code仓库中找到。  
+还要添加 ZMQMessage.java，这个在code(https://github.com/housekeeper-software/tech/blob/main/ZMQMessage.java)仓库中找到。  
 以下是消费端的示例：
 
 import org.zeromq.SocketType;
