@@ -3,6 +3,8 @@ websocket proxy由c++语言编写，底层基于libwebsockets和libzeromq两个�
 zeromq转发给后端。后端也可以通过zeromq向 websocket proxy发送消息，最终消息会写入客户端。  
 websocket proxy 自定义了一种基于Protocol Buffer协议，此协议在zeromq上进行传输。websocket proxy和后端都必须按照此种协议进行交换信息。  
 
+# 架构图
+![](https://github.com/housekeeper-software/tech/blob/main/zeromq.drawio.svg)
 # 自定义 Protocol Buffer协议
 ~~~
 
