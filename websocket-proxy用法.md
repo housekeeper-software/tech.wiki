@@ -1,5 +1,5 @@
 # 用途
-websocket proxy由c++语言编写，底层基于libwebsockets和libzeromq两个库构建。其目的是接受客户端的websocket连接，并将消息通过
+websocket proxy由c++语言编写，底层基于libwebsockets、libzeromq、protocolbuffer 三个库构建。其目的是接受客户端的websocket连接，并将消息通过
 zeromq转发给后端。后端也可以通过zeromq向 websocket proxy发送消息，最终消息会写入客户端。  
 websocket proxy 自定义了一种基于Protocol Buffer协议，此协议在zeromq上进行传输。websocket proxy和后端都必须按照此种协议进行交换信息。  
 
@@ -45,6 +45,7 @@ enum ZMQProtocol {
 websocket proxy传给后端的消息中只有如下两种类型：  
 ZMQ_TYPE_MESSAGE:消息包，正文在 payload中  
 ZMQ_TYPE_OFFLINE:客户端掉线通知，没有正文
+
 后端给websocket proxy的消息类型如下：  
 ZMQ_TYPE_MESSAGE:正常的消息，websocket proxy将转发给客户端 
 ZMQ_TYPE_BROADCAST:广播消息，websocket proxy将转发给所有在线的客户端
@@ -53,5 +54,71 @@ ZMQ_TYPE_KILL:后端希望踢掉某个客户端连接
 
 # 配置容器  
 ~~~
+配置docker-compose 如下： 
+      - PROXY_PRODUCER=tcp://127.0.0.1:50001
+      - PROXY_CONSUMER=tcp://*:50000
+      - PROXY_HANDLER=/entrance
+      - PROXY_WEBSOCKET_OPTIONS=ws,15888,0,30,100,,,
+~~~
+
+# java端用法  
+~~~
+java 在pom中引入： 
+
+   <dependency>
+            <groupId>org.zeromq</groupId>
+            <artifactId>jeromq</artifactId>
+            <version>0.5.3</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-java</artifactId>
+            <version>3.17.3</version>
+        </dependency>
+还要添加 ZMQMessage.java，这个在code仓库中找到。  
+以下是消费端的示例：
+
+import org.zeromq.SocketType;
+import org.zeromq.ZContext;
+import org.zeromq.ZMQ;
+import protocol.ZMQMessage;
+
+
+public class ServerApplication {
+
+    public class Consumer implements Runnable {
+        public void run() {
+
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        try (ZContext context = new ZContext()) {
+            // Socket to talk to clients
+            ZMQ.Socket socket = context.createSocket(SocketType.REP);
+            socket.bind("tcp://*:50001");
+
+            while (!Thread.currentThread().isInterrupted()) {
+                // Block until a message is received
+                byte[] data = socket.recv(0);
+                ZMQMessage.MQMessage message = ZMQMessage.MQMessage.parseFrom(data);
+
+                // Print the message
+                System.out.println(
+                        "Received: [" + message.getPayload().toStringUtf8() + message.getExtension() + "]"
+                );
+
+                // Send a response
+                ZMQMessage.MQMessage.Builder builder = ZMQMessage.MQMessage.newBuilder();
+                builder.setId(message.getId());
+                builder.setAck(true);
+                ZMQMessage.MQMessage reply = builder.build();
+                byte[] rdata = reply.toByteArray();
+                socket.send(rdata, 0);
+            }
+        }
+    }
+}
 
 ~~~
