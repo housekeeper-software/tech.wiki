@@ -50,6 +50,12 @@ ZMQ_TYPE_OFFLINE:客户端掉线通知，没有正文
 ZMQ_TYPE_MESSAGE:正常的消息，websocket proxy将转发给客户端 
 ZMQ_TYPE_BROADCAST:广播消息，websocket proxy将转发给所有在线的客户端
 ZMQ_TYPE_KILL:后端希望踢掉某个客户端连接
+ZMQ_TYPE_RESTART:java端通知 proxy 重启网络
+~~~
+
+# java端重启之后的处理流程
+~~~
+因为 websocket proxy有消息缓存功能，所以，java端重启之后，需要先开启 pushish，然后发送ZMQ_TYPE_RESTART,此后等待几秒钟再启动consumer
 ~~~
 
 # 配置容器  
