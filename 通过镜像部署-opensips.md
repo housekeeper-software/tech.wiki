@@ -59,4 +59,8 @@ docker exec sip sh -c "opensipsctl add test001 ssc82893388"
 ~~~
 
 # 安装mediaproxy如果遇到 apt-get error  
-https://chrisjean.com/fix-apt-get-update-the-following-signatures-couldnt-be-verified-because-the-public-key-is-not-available/
+https://chrisjean.com/fix-apt-get-update-the-following-signatures-couldnt-be-verified-because-the-public-key-is-not-available/   
+apt-get 可能会出现如下的错误： 
+verified because the public key is not available: NO_PUBKEY 40976EAF437D05B5  
+此刻执行： apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 40976EAF437D05B5  
+然后再次 apt-get 即可成功。如果遇到多个错误提示，每个 pubkey都需要添加一次，只需要添加一次
