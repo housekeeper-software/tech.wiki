@@ -2,9 +2,9 @@
 ~~~
 1. docker and docker-compose  
 2. nginx  
-3. mysql 5.7.34  
-4. opensips:2.4  
-5. mediaproxy-relay  
+3. mediaproxy-relay  
+4. mysql 5.7.34  
+5. opensips:2.4  
 6. transitservice:latest  
 ~~~
 # 规划
