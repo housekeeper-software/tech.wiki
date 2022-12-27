@@ -1,3 +1,12 @@
+# 需要安装的组件  
+~~~
+1. docker and docker-compose  
+2. nginx  
+3. mysql 5.7.34  
+4. opensips:2.4  
+5. mediaproxy-relay  
+6. transitservice:latest  
+~~~
 # 获取部署脚本  
 找我
 # 可能遇到的问题 
