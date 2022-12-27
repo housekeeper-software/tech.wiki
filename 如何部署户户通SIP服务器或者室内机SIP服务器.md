@@ -7,6 +7,20 @@
 5. mediaproxy-relay  
 6. transitservice:latest  
 ~~~
+# 规划
+~~~
+nginx 80 to localhost:9989,如下：  
+
+server {
+		listen     80;
+		server_name 192.168.180.3;
+		location / {
+			proxy_pass http://localhost:9989;
+			proxy_set_header Host $http_host; 
+			proxy_set_header X-Forward-For $remote_addr;
+		}
+	}
+~~~
 # 获取部署脚本  
 找我
 # 可能遇到的问题 
