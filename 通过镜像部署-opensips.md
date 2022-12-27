@@ -57,3 +57,6 @@ docker exec -it sip /bin/bash
 ~~~
 docker exec sip sh -c "opensipsctl add test001 ssc82893388"
 ~~~
+
+# 安装mediaproxy如果遇到 apt-get error  
+https://chrisjean.com/fix-apt-get-update-the-following-signatures-couldnt-be-verified-because-the-public-key-is-not-available/
