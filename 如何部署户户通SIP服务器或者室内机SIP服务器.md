@@ -9,8 +9,6 @@
 ~~~
 # 规划
 ~~~
-nginx 80 to localhost:9989,如下：  
-
 server {
 		listen     80;
 		server_name 192.168.180.3;
