@@ -1,4 +1,5 @@
-`version: '3.1'
+~~~
+version: '3.1'
 services:
 
   redis:
@@ -18,4 +19,5 @@ services:
       - /etc/localtime:/etc/localtime   
     environment:
       - "TZ=Asia/Shanghai" 
-      - REDIS_AOF_ENABLED=no`
+      - REDIS_AOF_ENABLED=no
+~~~
