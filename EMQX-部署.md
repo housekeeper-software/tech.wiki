@@ -161,25 +161,3 @@ stream {
 }
 修改之后: systemctl restart nginx
 ~~~
-
-## emqx的配置
-~~~
-修改 /usr/local/emqx/etc/emqx.conf
-
-listeners.tcp.default {
-  bind = "0.0.0.0:1883"
-  proxy_protocol = true #这里
-  max_connections = 1024000
-}
-重启容器  
-如果上述方法不生效，可以登录 emqx控制台(http://aliyun:28083)，在功能配置-> 监听器 中点击tcp 前面的 default。  
-在右侧弹出的UI中选择 代理协议 为 true 即可  
-~~~
-
-# 新部署的EMQX需要做如下几个事情：
-~~~
-1.修改登录密码
-2.打开tcp监听器的代理协议
-3.创建mysql认证
-4.创建API密钥，这个主要用于web服务端查询设备在线的鉴权
-~~~
