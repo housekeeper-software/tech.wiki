@@ -68,11 +68,15 @@ authentication = {
     backend = mysql
     query_timeout = 5s
     enable = true
+    password_hash_algorithm {
+      name = sha256
+      salt_position = suffix
+    }
     server = "url:3306"
     database = "database name"
     username = "db username"
     password = "db passoword"
-    query = "SELECT password_hash, salt FROM mqtt_user where username = ${username} LIMIT 1"
+    query = "SELECT password_hash, salt, is_superuser FROM mqtt_user where username = ${username} LIMIT 1"
 }
 
 listeners.tcp.default {
