@@ -14,8 +14,8 @@
 # 接收
 ~~~
 {
-   "senderClientId":"SDP_OFFER",
-   "messageType":"12345678",
+   "senderClientId":"87654321",
+   "messageType":"SDP_OFFER",
    "messagePayload":"base64",
    "earlyMedia":true,
    "iceServerList":[
