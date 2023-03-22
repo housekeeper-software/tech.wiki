@@ -11,7 +11,7 @@ AR=/opt/qt-5.9.4-arm/host/bin/arm-linux-gnueabi-ar \
 NM=/opt/qt-5.9.4-arm/host/bin/arm-linux-gnueabi-nm
 
 
-autoninja -C out/Default net  #only compile base,net
+autoninja -C out/target net  #only compile base,net
 
 gn gen out/target --args='target_cpu="arm" target_sysroot="/opt/qt-5.9.4-arm/host/arm-buildroot-linux-gnueabihf/sysroot"'
 ~~~
@@ -20,4 +20,5 @@ gn gen out/target --args='target_cpu="arm" target_sysroot="/opt/qt-5.9.4-arm/hos
 ~~~
 https://joydig.com/port-chromium-to-embedded-linux/
 https://codezjx.com/posts/build-chromium-for-android/
+https://www.xiaohuait.com/?p=3943
 ~~~
