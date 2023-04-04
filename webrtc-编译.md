@@ -1,6 +1,20 @@
 # webrtc 版本 (m88)
 https://webrtc.googlesource.com/src.git/+log/refs/branch-heads/4324
 
+# 注意
+~~~
+如果在同一台机器编译，每个平台都新建一个目录，互相不干扰
+比如：
+/build/rv1109
+/build/linux
+/build/android
+需要编译debug/release，debug用于开发  
+源码可以从上述链接下载，但是需要将编译环境中的 src/third_party/abseil-cpp拷贝出来，放在源码的 third_party目录下。  
+因为源码头文件中也引用了absl头文件。 
+每个平台编译出来的都是 libwebrtc.a，此库包含所有用到的目标文件，并没有其他依赖。  
+通过下述方式编译的库，可以提供neteq, audioprocess,等模块的调用。但是一般去掉了audio device，因为我们使用外部的audio device
+~~~
+
 # rv1109 gen 参数
 ~~~
 gn gen out/target --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a" 
@@ -79,5 +93,36 @@ gn gen out/devdebug --args='target_os="linux"
  use_openh264=true 
  is_component_build=false 
  rtc_enable_avx2=false 
+ rtc_include_internal_audio_device=false'
+~~~
+
+# android
+~~~
+gn gen out/ndkarmv64 --args='target_os="android" target_cpu="arm64" 
+ is_debug=true 
+ arm_optionally_use_neon=true 
+ arm_use_neon=true 
+ strip_debug_info=true 
+ use_custom_libcxx=false 
+ use_custom_libcxx_for_host=false 
+ treat_warnings_as_errors=false 
+ use_aura=false use_dbus=false 
+ use_gold=true use_goma=false 
+ use_lld=false use_ozone=false 
+ use_udev=false 
+ rtc_build_examples=false 
+ rtc_build_tools=false 
+ rtc_include_tests=false 
+ rtc_include_builtin_audio_codecs=true
+ rtc_use_h264=false 
+ proprietary_codecs=true 
+ rtc_enable_protobuf=false 
+ rtc_desktop_capture_supported=false
+ use_rtti=true 
+ rtc_build_json=true  
+ ffmpeg_branding="Chrome"  
+ use_openh264=true 
+ is_component_build=false 
+ rtc_enable_android_aaudio=false 
  rtc_include_internal_audio_device=false'
 ~~~
