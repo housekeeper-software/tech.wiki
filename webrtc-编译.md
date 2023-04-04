@@ -90,7 +90,6 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
- use_openh264=true 
  is_component_build=false 
  use_libjpeg_turbo=false 
  use_system_libjpeg=true 
@@ -136,7 +135,6 @@ gn gen out/Release--args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
- use_openh264=true 
  is_component_build=false 
  use_libjpeg_turbo=false 
  use_system_libjpeg=true 
@@ -170,14 +168,13 @@ gn gen out/Debug --args='target_os="linux"
  rtc_use_pipewire=false  
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
- rtc_use_h264=false 
+ rtc_use_h264=true 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
  rtc_desktop_capture_supported=false 
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
- use_openh264=true 
  is_component_build=false 
  rtc_enable_avx2=false 
  rtc_include_internal_audio_device=false'
@@ -206,14 +203,13 @@ gn gen out/Release --args='target_os="linux"
  rtc_use_pipewire=false  
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
- rtc_use_h264=false 
+ rtc_use_h264=true 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
  rtc_desktop_capture_supported=false 
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
- use_openh264=true 
  is_component_build=false 
  rtc_enable_avx2=false 
  rtc_include_internal_audio_device=false'
@@ -251,7 +247,6 @@ gn gen out/Debug --args='target_os="android" target_cpu="arm64"
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
- use_openh264=true 
  is_component_build=false 
  rtc_enable_android_aaudio=false 
  rtc_include_internal_audio_device=false'
@@ -282,7 +277,6 @@ gn gen out/Release --args='target_os="android" target_cpu="arm64"
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
- use_openh264=true 
  is_component_build=false 
  rtc_enable_android_aaudio=false 
  rtc_include_internal_audio_device=false'
