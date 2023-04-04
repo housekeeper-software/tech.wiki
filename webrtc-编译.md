@@ -229,6 +229,7 @@ gn gen out/Debug --args='target_os="android" target_cpu="arm64"
  arm_optionally_use_neon=true 
  arm_use_neon=true 
  strip_debug_info=false 
+ android_full_debug=true 
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
  treat_warnings_as_errors=false 
