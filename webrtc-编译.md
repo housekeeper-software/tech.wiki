@@ -66,7 +66,7 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_build_with_neon=true 
  rtc_include_pulse_audio=false 
  rtc_use_gtk=false 
- strip_debug_info=true 
+ strip_debug_info=false 
  treat_warnings_as_errors=false 
  use_aura=false use_dbus=false 
  use_gold=true use_goma=false 
@@ -153,7 +153,7 @@ gn gen out/Debug --args='target_os="linux"
  is_debug=true 
  is_nacl_glibc=false 
  rtc_use_gtk=false 
- strip_debug_info=true 
+ strip_debug_info=false 
  treat_warnings_as_errors=false 
  use_aura=false use_dbus=false 
  use_gold=true use_goma=false 
@@ -228,7 +228,7 @@ gn gen out/Debug --args='target_os="android" target_cpu="arm64"
  is_debug=true 
  arm_optionally_use_neon=true 
  arm_use_neon=true 
- strip_debug_info=true 
+ strip_debug_info=false 
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
  treat_warnings_as_errors=false 
