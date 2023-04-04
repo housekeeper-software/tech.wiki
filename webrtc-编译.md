@@ -68,9 +68,12 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_use_gtk=false 
  strip_debug_info=false 
  treat_warnings_as_errors=false 
- use_aura=false use_dbus=false 
- use_gold=true use_goma=false 
- use_lld=false use_ozone=false 
+ use_aura=false 
+ use_dbus=false 
+ use_gold=true 
+ use_goma=false 
+ use_lld=false 
+ use_ozone=false 
  use_udev=false 
  rtc_build_examples=false 
  rtc_build_tools=false 
@@ -113,9 +116,12 @@ gn gen out/Release--args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_use_gtk=false 
  strip_debug_info=true 
  treat_warnings_as_errors=false 
- use_aura=false use_dbus=false 
- use_gold=true use_goma=false 
- use_lld=false use_ozone=false 
+ use_aura=false 
+ use_dbus=false 
+ use_gold=true 
+ use_goma=false 
+ use_lld=false 
+ use_ozone=false 
  use_udev=false 
  rtc_build_examples=false 
  rtc_build_tools=false 
@@ -155,9 +161,12 @@ gn gen out/Debug --args='target_os="linux"
  rtc_use_gtk=false 
  strip_debug_info=false 
  treat_warnings_as_errors=false 
- use_aura=false use_dbus=false 
- use_gold=true use_goma=false 
- use_lld=false use_ozone=false 
+ use_aura=false 
+ use_dbus=false 
+ use_gold=true 
+ use_goma=false 
+ use_lld=false 
+ use_ozone=false 
  use_udev=false 
  rtc_build_examples=false 
  rtc_build_tools=false 
@@ -190,9 +199,12 @@ gn gen out/Release --args='target_os="linux"
  rtc_use_gtk=false 
  strip_debug_info=true 
  treat_warnings_as_errors=false 
- use_aura=false use_dbus=false 
- use_gold=true use_goma=false 
- use_lld=false use_ozone=false 
+ use_aura=false 
+ use_dbus=false 
+ use_gold=true 
+ use_goma=false 
+ use_lld=false 
+ use_ozone=false 
  use_udev=false 
  rtc_build_examples=false 
  rtc_build_tools=false 
@@ -233,9 +245,12 @@ gn gen out/Debug --args='target_os="android" target_cpu="arm64"
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
  treat_warnings_as_errors=false 
- use_aura=false use_dbus=false 
- use_gold=true use_goma=false 
- use_lld=false use_ozone=false 
+ use_aura=false 
+ use_dbus=false 
+ use_gold=true 
+ use_goma=false 
+ use_lld=false 
+ use_ozone=false 
  use_udev=false 
  rtc_build_examples=false 
  rtc_build_tools=false 
@@ -245,7 +260,7 @@ gn gen out/Debug --args='target_os="android" target_cpu="arm64"
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false
+ rtc_desktop_capture_supported=false 
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
@@ -263,9 +278,12 @@ gn gen out/Release --args='target_os="android" target_cpu="arm64"
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
  treat_warnings_as_errors=false 
- use_aura=false use_dbus=false 
- use_gold=true use_goma=false 
- use_lld=false use_ozone=false 
+ use_aura=false 
+ use_dbus=false 
+ use_gold=true 
+ use_goma=false 
+ use_lld=false 
+ use_ozone=false 
  use_udev=false 
  rtc_build_examples=false 
  rtc_build_tools=false 
@@ -275,7 +293,7 @@ gn gen out/Release --args='target_os="android" target_cpu="arm64"
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false
+ rtc_desktop_capture_supported=false 
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
