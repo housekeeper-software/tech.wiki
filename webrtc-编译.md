@@ -25,6 +25,12 @@ gclient sync
 cd src
 git checkout branch-heads/4324
 gclient sync
+
+通过 gn gen 之后，生成编译脚本
+执行 ninja -C out/Debug or ninja -C out/Release即可
+libwebrtc.a 位于 out/Debug/gen/obj目录下  
+查看包含的符号：
+nm -C libwebrtc.a | grep xxxx
 ~~~
 
 # rv1109 gen 参数
