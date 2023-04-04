@@ -16,6 +16,7 @@ https://webrtc.googlesource.com/src.git/+log/refs/branch-heads/4324
 ~~~
 
 # 代码同步
+## linux
 ~~~
 mkdir webrtc
 cd webrtc
@@ -31,6 +32,18 @@ gclient sync
 libwebrtc.a 位于 out/Debug/gen/obj目录下  
 查看包含的符号：
 nm -C libwebrtc.a | grep xxxx
+~~~
+
+## android
+~~~
+mkdir webrtc
+cd webrtc
+fetch --nohooks webrtc_android
+gclient sync
+
+cd src
+git checkout branch-heads/4324
+gclient sync
 ~~~
 
 # rv1109 gen 参数  
@@ -160,7 +173,7 @@ gn gen out/Debug --args='target_os="linux"
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false
+ rtc_desktop_capture_supported=false 
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
@@ -207,6 +220,11 @@ gn gen out/Release --args='target_os="linux"
 ~~~
 
 # android 
+Android中我们禁止： 
+ use_custom_libcxx=false 
+ use_custom_libcxx_for_host=false 
+原因是我们主程序要使用android NDK中的c++库，不然会出现C++库不一致的情况。  
+
 ## Debug
 ~~~
 gn gen out/Debug --args='target_os="android" target_cpu="arm64" 
