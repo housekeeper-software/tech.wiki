@@ -150,7 +150,8 @@ gn gen out/Debug --args='target_os="linux"
  rtc_build_examples=false 
  rtc_build_tools=false 
  rtc_include_tests=false 
- rtc_include_builtin_audio_codecs=true
+ rtc_include_builtin_audio_codecs=true 
+ rtc_include_builtin_video_codecs=true 
  use_glib=false 
  rtc_use_x11=false 
  rtc_use_pipewire=false  
@@ -185,7 +186,8 @@ gn gen out/Release --args='target_os="linux"
  rtc_build_examples=false 
  rtc_build_tools=false 
  rtc_include_tests=false 
- rtc_include_builtin_audio_codecs=true
+ rtc_include_builtin_audio_codecs=true 
+ rtc_include_builtin_video_codecs=true 
  use_glib=false 
  rtc_use_x11=false 
  rtc_use_pipewire=false  
@@ -194,7 +196,7 @@ gn gen out/Release --args='target_os="linux"
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false
+ rtc_desktop_capture_supported=false 
  use_rtti=true 
  rtc_build_json=true  
  ffmpeg_branding="Chrome"  
@@ -222,7 +224,8 @@ gn gen out/Debug --args='target_os="android" target_cpu="arm64"
  rtc_build_examples=false 
  rtc_build_tools=false 
  rtc_include_tests=false 
- rtc_include_builtin_audio_codecs=true
+ rtc_include_builtin_audio_codecs=true 
+ rtc_include_builtin_video_codecs=true 
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
@@ -252,7 +255,8 @@ gn gen out/Release --args='target_os="android" target_cpu="arm64"
  rtc_build_examples=false 
  rtc_build_tools=false 
  rtc_include_tests=false 
- rtc_include_builtin_audio_codecs=true
+ rtc_include_builtin_audio_codecs=true 
+ rtc_include_builtin_video_codecs=true 
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
