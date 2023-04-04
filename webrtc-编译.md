@@ -33,8 +33,11 @@ libwebrtc.a 位于 out/Debug/gen/obj目录下
 nm -C libwebrtc.a | grep xxxx
 ~~~
 
-# rv1109 gen 参数
-debug版本：
+# rv1109 gen 参数  
+rv1109不支持clang编译，所以，我们要禁止clang。  
+判断arm_float_abi 是soft,hard,根据工具链判断:gnueabihf 有h的就是hard  
+libjpeg-turbo 在gcc上编译出错，我们用内置的libjpeg，因为我们不会用到这块
+## debug版本：
 ~~~
 gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a" 
  arm_tune="cortex-a7" 
@@ -80,9 +83,9 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  use_system_libjpeg=true 
  target_sysroot="/opt/qt-5.9.4-arm/host/arm-buildroot-linux-gnueabihf/sysroot"'
 ~~~
-Release:
+## Release:
 ~~~
-gn gen out/Release --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a" 
+gn gen out/Release--args='target_os="linux" target_cpu="arm" arm_arch="armv7-a" 
  arm_tune="cortex-a7" 
  arm_version=7 
  arm_optionally_use_neon=true 
@@ -129,8 +132,10 @@ gn gen out/Release --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
 ~~~
 
 # linux gen
+ rtc_enable_avx2=false 是在下电脑比较老，不支持avx2，一般情况下不需要禁止  
+## Debug
 ~~~
-gn gen out/devdebug --args='target_os="linux" 
+gn gen out/Debug --args='target_os="linux" 
  target_cpu="x64" 
  is_clang=false 
  is_debug=true 
@@ -163,11 +168,77 @@ gn gen out/devdebug --args='target_os="linux"
  rtc_enable_avx2=false 
  rtc_include_internal_audio_device=false'
 ~~~
-
-# android
+## Release
 ~~~
-gn gen out/ndkarmv64 --args='target_os="android" target_cpu="arm64" 
+gn gen out/Release --args='target_os="linux" 
+ target_cpu="x64" 
+ is_clang=false 
+ is_debug=false 
+ is_nacl_glibc=false 
+ rtc_use_gtk=false 
+ strip_debug_info=true 
+ treat_warnings_as_errors=false 
+ use_aura=false use_dbus=false 
+ use_gold=true use_goma=false 
+ use_lld=false use_ozone=false 
+ use_udev=false 
+ rtc_build_examples=false 
+ rtc_build_tools=false 
+ rtc_include_tests=false 
+ rtc_include_builtin_audio_codecs=true
+ use_glib=false 
+ rtc_use_x11=false 
+ rtc_use_pipewire=false  
+ use_custom_libcxx=false 
+ use_custom_libcxx_for_host=false 
+ rtc_use_h264=false 
+ proprietary_codecs=true 
+ rtc_enable_protobuf=false 
+ rtc_desktop_capture_supported=false
+ use_rtti=true 
+ rtc_build_json=true  
+ ffmpeg_branding="Chrome"  
+ use_openh264=true 
+ is_component_build=false 
+ rtc_enable_avx2=false 
+ rtc_include_internal_audio_device=false'
+~~~
+
+# android 
+## Debug
+~~~
+gn gen out/Debug --args='target_os="android" target_cpu="arm64" 
  is_debug=true 
+ arm_optionally_use_neon=true 
+ arm_use_neon=true 
+ strip_debug_info=true 
+ use_custom_libcxx=false 
+ use_custom_libcxx_for_host=false 
+ treat_warnings_as_errors=false 
+ use_aura=false use_dbus=false 
+ use_gold=true use_goma=false 
+ use_lld=false use_ozone=false 
+ use_udev=false 
+ rtc_build_examples=false 
+ rtc_build_tools=false 
+ rtc_include_tests=false 
+ rtc_include_builtin_audio_codecs=true
+ rtc_use_h264=false 
+ proprietary_codecs=true 
+ rtc_enable_protobuf=false 
+ rtc_desktop_capture_supported=false
+ use_rtti=true 
+ rtc_build_json=true  
+ ffmpeg_branding="Chrome"  
+ use_openh264=true 
+ is_component_build=false 
+ rtc_enable_android_aaudio=false 
+ rtc_include_internal_audio_device=false'
+~~~
+## Release
+~~~
+gn gen out/Release --args='target_os="android" target_cpu="arm64" 
+ is_debug=false 
  arm_optionally_use_neon=true 
  arm_use_neon=true 
  strip_debug_info=true 
