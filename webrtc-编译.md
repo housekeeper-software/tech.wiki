@@ -49,7 +49,8 @@ gclient sync
 # rv1109 gen 参数  
 rv1109不支持clang编译，所以，我们要禁止clang。  
 判断arm_float_abi 是soft,hard,根据工具链判断:gnueabihf 有h的就是hard  
-libjpeg-turbo 在gcc上编译出错，我们用内置的libjpeg，因为我们不会用到这块
+libjpeg-turbo 在gcc上编译出错，我们用内置的libjpeg，因为我们不会用到这块  
+rv1109也不用支持H264编解码器，我们用rkmpp 
 ## debug版本：
 ~~~
 gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a" 
