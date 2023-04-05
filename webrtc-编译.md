@@ -153,7 +153,7 @@ gn gen out/Release --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
 ~~~
 gn gen out/Debug --args='target_os="linux" 
  target_cpu="x64" 
- is_clang=false 
+ is_clang=true 
  is_debug=true 
  is_nacl_glibc=false 
  rtc_use_gtk=false 
@@ -190,7 +190,7 @@ gn gen out/Debug --args='target_os="linux"
 ~~~
 gn gen out/Release --args='target_os="linux" 
  target_cpu="x64" 
- is_clang=false 
+ is_clang=true  
  is_debug=false 
  is_nacl_glibc=false 
  rtc_use_gtk=false 
@@ -234,6 +234,7 @@ Android中我们禁止：
 ~~~
 gn gen out/Debug --args='target_os="android" target_cpu="arm64" 
  is_debug=true 
+ is_clang=true  
  arm_optionally_use_neon=true 
  arm_use_neon=true 
  strip_debug_info=false 
@@ -267,6 +268,7 @@ gn gen out/Debug --args='target_os="android" target_cpu="arm64"
 ~~~
 gn gen out/Release --args='target_os="android" target_cpu="arm64" 
  is_debug=false 
+ is_clang=true  
  arm_optionally_use_neon=true 
  arm_use_neon=true 
  strip_debug_info=true 
