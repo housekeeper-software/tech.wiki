@@ -149,6 +149,7 @@ gn gen out/Release --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
 
 # linux gen
  rtc_enable_avx2=false 是在下电脑比较老，不支持avx2，一般情况下不需要禁止  
+ 我这里使用clang 编译，如果需要gcc编译，is_clang=false  即可
 ## Debug
 ~~~
 gn gen out/Debug --args='target_os="linux" 
