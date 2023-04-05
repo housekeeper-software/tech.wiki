@@ -1,3 +1,7 @@
+# 准备  
+~~~
+最好在买个云主机，位置在美国、新加坡、香港等地，最好是亚马逊的美国服务器，下载不要太快。 
+~~~
 # webrtc 版本 (m88)
 https://webrtc.googlesource.com/src.git/+log/refs/branch-heads/4324
 
