@@ -83,7 +83,7 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_build_tools=false 
  rtc_include_tests=false 
  rtc_include_builtin_audio_codecs=true
- rtc_include_internal_audio_device=false 
+ rtc_include_internal_audio_device=true 
  rtc_include_builtin_video_codecs=true 
  use_glib=false 
  rtc_use_x11=false 
@@ -131,7 +131,7 @@ gn gen out/Release --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_build_tools=false 
  rtc_include_tests=false 
  rtc_include_builtin_audio_codecs=true
- rtc_include_internal_audio_device=false 
+ rtc_include_internal_audio_device=true  
  rtc_include_builtin_video_codecs=true 
  use_glib=false 
  rtc_use_x11=false 
@@ -192,7 +192,7 @@ gn gen out/Debug --args='target_os="linux"
  rtc_build_json=true  
  is_component_build=false 
  rtc_enable_avx2=false 
- rtc_include_internal_audio_device=false'
+ rtc_include_internal_audio_device=true'
 ~~~
 ## Release
 ~~~
@@ -230,7 +230,7 @@ gn gen out/Release --args='target_os="linux"
  rtc_build_json=true  
  is_component_build=false 
  rtc_enable_avx2=false 
- rtc_include_internal_audio_device=false'
+ rtc_include_internal_audio_device=true'
 ~~~
 
 # android 
@@ -271,8 +271,8 @@ gn gen out/Debug --args='target_os="android" target_cpu="arm64"
  use_rtti=true 
  rtc_build_json=true  
  is_component_build=false 
- rtc_enable_android_aaudio=false 
- rtc_include_internal_audio_device=false'
+ rtc_enable_android_aaudio=true 
+ rtc_include_internal_audio_device=true'
 ~~~
 ## Release
 ~~~
@@ -305,6 +305,6 @@ gn gen out/Release --args='target_os="android" target_cpu="arm64"
  use_rtti=true 
  rtc_build_json=true   
  is_component_build=false 
- rtc_enable_android_aaudio=false 
- rtc_include_internal_audio_device=false'
+ rtc_enable_android_aaudio=true  
+ rtc_include_internal_audio_device=true'
 ~~~
