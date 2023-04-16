@@ -94,7 +94,6 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false
  use_rtti=true 
  rtc_build_json=true  
  rtc_enable_libevent=false 
@@ -142,7 +141,6 @@ gn gen out/Release --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false
  use_rtti=true 
  rtc_enable_libevent=false 
  rtc_build_json=true  
@@ -186,7 +184,6 @@ gn gen out/Debug --args='target_os="linux"
  rtc_use_h264=true 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false 
  rtc_enable_libevent=false 
  use_rtti=true 
  rtc_build_json=true  
@@ -224,7 +221,6 @@ gn gen out/Release --args='target_os="linux"
  rtc_use_h264=true 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false 
  rtc_enable_libevent=false 
  use_rtti=true 
  rtc_build_json=true  
@@ -266,7 +262,6 @@ gn gen out/Debug --args='target_os="android" target_cpu="arm64"
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false 
  rtc_enable_libevent=false 
  use_rtti=true 
  rtc_build_json=true  
@@ -300,7 +295,6 @@ gn gen out/Release --args='target_os="android" target_cpu="arm64"
  rtc_use_h264=false 
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_desktop_capture_supported=false 
  rtc_enable_libevent=false 
  use_rtti=true 
  rtc_build_json=true   
