@@ -158,7 +158,7 @@ gn gen out/Release --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
 ~~~
 gn gen out/Debug --args='target_os="linux" 
  target_cpu="x64" 
- is_clang=true 
+ is_clang=false  
  is_debug=true 
  is_nacl_glibc=false 
  rtc_use_gtk=false 
@@ -195,7 +195,7 @@ gn gen out/Debug --args='target_os="linux"
 ~~~
 gn gen out/Release --args='target_os="linux" 
  target_cpu="x64" 
- is_clang=true  
+ is_clang=false   
  is_debug=false 
  is_nacl_glibc=false 
  rtc_use_gtk=false 
