@@ -182,9 +182,10 @@ gn gen out/Debug --args='target_os="linux"
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
  rtc_use_h264=true 
+ ffmpeg_branding="Chrome"  
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_enable_libevent=false 
+ rtc_enable_libevent=true 
  use_rtti=true 
  rtc_build_json=true  
  is_component_build=false 
@@ -219,9 +220,10 @@ gn gen out/Release --args='target_os="linux"
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
  rtc_use_h264=true 
+ ffmpeg_branding="Chrome"  
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
- rtc_enable_libevent=false 
+ rtc_enable_libevent=true 
  use_rtti=true 
  rtc_build_json=true  
  is_component_build=false 
