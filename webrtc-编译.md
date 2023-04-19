@@ -126,7 +126,7 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_enable_protobuf=false 
  use_rtti=true 
  rtc_build_json=true  
- rtc_enable_libevent=false 
+ rtc_enable_libevent=true  
  is_component_build=false 
  use_libjpeg_turbo=false 
  use_system_libjpeg=true 
@@ -172,7 +172,7 @@ gn gen out/Release --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
  use_rtti=true 
- rtc_enable_libevent=false 
+ rtc_enable_libevent=true  
  rtc_build_json=true  
  is_component_build=false 
  use_libjpeg_turbo=false 
