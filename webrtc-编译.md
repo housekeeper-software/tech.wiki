@@ -19,6 +19,36 @@ https://webrtc.googlesource.com/src.git/+log/refs/branch-heads/4324
 通过下述方式编译的库，可以提供neteq, audioprocess,等模块的调用。但是一般去掉了audio device，因为我们使用外部的audio device
 ~~~
 
+# 添加 voip_core
+~~~
+修改 src目录下的 BUILD.GN
+if (!build_with_chromium) {
+  # Target to build all the WebRTC production code.
+  rtc_static_library("webrtc") {
+    # Only the root target and the test should depend on this.
+    visibility = [
+      "//:default",
+      "//:webrtc_lib_link_test",
+    ]
+
+    sources = []
+    complete_static_lib = true
+    suppressed_configs += [ "//build/config/compiler:thin_archive" ]
+    defines = []
+
+    deps = [
+      "api:create_peerconnection_factory",
+      "api:libjingle_peerconnection_api",
+      "api:rtc_error",
+      "api:transport_api",
+      "api/crypto",
+      "api/rtc_event_log:rtc_event_log_factory",
+      "api/task_queue",
+      "api/task_queue:default_task_queue_factory",
+      "api/voip:voip_api", #!!!
+      "api/voip:voip_engine_factory",#!!!
+~~~
+
 # 代码同步
 ## linux
 ~~~
