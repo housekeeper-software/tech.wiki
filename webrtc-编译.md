@@ -206,6 +206,7 @@ gn gen out/Debug --args='target_os="linux"
  rtc_include_tests=false 
  rtc_include_builtin_audio_codecs=true 
  rtc_include_builtin_video_codecs=true 
+ rtc_include_pulse_audio=false 
  use_glib=false 
  rtc_use_x11=false 
  rtc_use_pipewire=false  
@@ -217,7 +218,7 @@ gn gen out/Debug --args='target_os="linux"
  rtc_enable_protobuf=false 
  rtc_enable_libevent=true 
  use_rtti=true 
- rtc_build_json=true  
+ rtc_build_json=false   
  is_component_build=false 
  rtc_enable_avx2=false 
  rtc_include_internal_audio_device=true'
