@@ -218,7 +218,7 @@ gn gen out/Debug --args='target_os="linux"
  rtc_enable_protobuf=false 
  rtc_enable_libevent=true 
  use_rtti=true 
- rtc_build_json=false   
+ rtc_build_json=true    
  is_component_build=false 
  rtc_enable_avx2=false 
  rtc_include_internal_audio_device=true'
