@@ -47,6 +47,9 @@ if (!build_with_chromium) {
       "api/task_queue:default_task_queue_factory",
       "api/voip:voip_api", #!!!
       "api/voip:voip_engine_factory",#!!!
+      "rtc_base:rtc_json", #为了编译jsoncpp
+      "third_party/abseil-cpp/absl/flags:flag",
+      "third_party/abseil-cpp/absl/flags:parse", #可能用到absl 命令行解析
 ~~~
 
 # 代码同步
