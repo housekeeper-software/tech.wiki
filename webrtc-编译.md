@@ -187,6 +187,7 @@ gn gen out/Release --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
 # linux gen
  rtc_enable_avx2=false 是在下电脑比较老，不支持avx2，一般情况下不需要禁止  
  我这里使用clang 编译，如果需要gcc编译，is_clang=false  即可
+ 我们不用内置的h264 编解码器
 ## Debug
 ~~~
 gn gen out/Debug --args='target_os="linux" 
@@ -215,8 +216,7 @@ gn gen out/Debug --args='target_os="linux"
  rtc_use_pipewire=false  
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
- rtc_use_h264=true 
- ffmpeg_branding="Chrome"  
+ rtc_use_h264=false  
  proprietary_codecs=true 
  rtc_enable_protobuf=false 
  rtc_enable_libevent=true 
