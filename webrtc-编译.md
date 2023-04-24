@@ -101,7 +101,6 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  is_nacl_glibc=false 
  libyuv_use_neon=true 
  rtc_build_with_neon=true 
- rtc_include_pulse_audio=false 
  rtc_use_gtk=false 
  strip_debug_info=false 
  treat_warnings_as_errors=false 
@@ -118,6 +117,7 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_include_builtin_audio_codecs=true 
  rtc_include_internal_audio_device=true 
  rtc_include_builtin_video_codecs=true 
+ rtc_include_pulse_audio=false 
  use_glib=false 
  rtc_use_x11=false 
  arm_float_abi="hard" 
