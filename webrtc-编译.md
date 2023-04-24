@@ -119,6 +119,7 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  rtc_include_builtin_video_codecs=true 
  rtc_include_pulse_audio=false 
  use_glib=false 
+ use_x11=false 
  rtc_use_x11=false 
  arm_float_abi="hard" 
  rtc_use_pipewire=false  
