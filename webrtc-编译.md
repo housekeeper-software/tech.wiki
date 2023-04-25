@@ -88,6 +88,7 @@ rv1109不支持clang编译，所以，我们要禁止clang。
 判断arm_float_abi 是soft,hard,根据工具链判断:gnueabihf 有h的就是hard  
 libjpeg-turbo 在gcc上编译出错，我们用内置的libjpeg，因为我们不会用到这块  
 rv1109也不用支持H264编解码器，我们用rkmpp 
+把third_party/absl/base/config.h中得 ABSL_TLS等等注释
 如果无法禁止pulse_audio ,则需要修改/module/audio_deivce/BUILD.gn
 ~~~
 
