@@ -88,7 +88,32 @@ rv1109不支持clang编译，所以，我们要禁止clang。
 判断arm_float_abi 是soft,hard,根据工具链判断:gnueabihf 有h的就是hard  
 libjpeg-turbo 在gcc上编译出错，我们用内置的libjpeg，因为我们不会用到这块  
 rv1109也不用支持H264编解码器，我们用rkmpp 
-把third_party/absl/base/config.h中得 ABSL_TLS等等注释
+把third_party/abseil-cpp/absl/base/config.h中得 ABSL_TLS等等注释
+~~~
+// ABSL_HAVE_THREAD_LOCAL
+//
+// Checks whether C++11's `thread_local` storage duration specifier is
+// supported.
+#ifdef ABSL_HAVE_THREAD_LOCAL
+#error ABSL_HAVE_THREAD_LOCAL cannot be directly set
+#elif defined(__APPLE__)
+// Notes:
+// * Xcode's clang did not support `thread_local` until version 8, and
+//   even then not for all iOS < 9.0.
+// * Xcode 9.3 started disallowing `thread_local` for 32-bit iOS simulator
+//   targeting iOS 9.x.
+// * Xcode 10 moves the deployment target check for iOS < 9.0 to link time
+//   making ABSL_HAVE_FEATURE unreliable there.
+//
+#if ABSL_HAVE_FEATURE(cxx_thread_local) && \
+    !(TARGET_OS_IPHONE && __IPHONE_OS_VERSION_MIN_REQUIRED < __IPHONE_9_0)
+#define ABSL_HAVE_THREAD_LOCAL 1
+#endif
+#else  // !defined(__APPLE__)
+#undef ABSL_HAVE_TLS
+#undef ABSL_HAVE_THREAD_LOCAL //#define ABSL_HAVE_THREAD_LOCAL 1
+#endif
+~~~
 如果无法禁止pulse_audio ,则需要修改/module/audio_deivce/BUILD.gn
 ~~~
 
