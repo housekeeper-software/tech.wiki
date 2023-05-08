@@ -221,9 +221,7 @@ gn gen out/Release  --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a
  rtc_use_pipewire=false  
  use_custom_libcxx=false 
  use_custom_libcxx_for_host=false 
- rtc_use_h264=true 
- ffmpeg_branding="Chrome"  
- proprietary_codecs=true 
+ rtc_use_h264=false 
  rtc_enable_protobuf=false 
  use_rtti=true 
  rtc_build_json=true  
