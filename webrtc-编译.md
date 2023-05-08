@@ -384,7 +384,7 @@ gn gen out/Release  --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a
  rtc_include_builtin_audio_codecs=true 
  rtc_include_internal_audio_device=true 
  rtc_include_builtin_video_codecs=true 
- use_glib=true  
+ use_glib=false 
  rtc_use_x11=false 
  arm_float_abi="hard" 
  rtc_use_pipewire=false  
