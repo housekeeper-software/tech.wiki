@@ -148,7 +148,7 @@ gn gen out/Debug --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a"
  arm_fpu="neon-vfpv4" 
  is_clang=false 
  is_debug=true  
- is_nacl_glibc=true 
+ is_nacl_glibc=false  
  libyuv_use_neon=true 
  rtc_build_with_neon=true 
  rtc_use_gtk=false 
