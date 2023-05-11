@@ -1,5 +1,9 @@
 # 我们只编译 base库
 ~~~
+75.0.3770.100这个版本之后的版本，md5将转为boringssl,另外，80版本之后，将使用absl作为基础库，
+所以，我们选择满足条件的最后一个75版本作为分支.   
+
+
 mkdir ~/chromium && cd ~/chromium
 fetch --nohooks chromium
 git checkout 75.0.3770.100 -b v-75.0.3770.100
