@@ -77,7 +77,7 @@ enum Result {
 
 # 拒绝接听的处理办法
 ~~~
-对端收到 offer，但此刻不能接听，比如正在处理其他呼叫。可以通过 cmd=message，发送hangup，result： ResultBusy
+对端收到 offer，但此刻不能接听，比如正在处理其他呼叫。可以通过 cmd=message，发送type:hangup，result:ResultBusy
 ~~~
 
 # 协议传输
