@@ -8,6 +8,7 @@
 "payload":"", #根据cmd不同，意义也不同，可以是sdp,ice,message... ，这里是base64 编码
 "server":"", #一定表示ice server list 字符串 , 这里是base64编码
 "userAgent":"android", #平台标识
+"timestamp":"2023-05-17T05:52:01.123Z", #消息发送时间,ISO8601 format
 "statusCode":0, #状态码，服务器可能设置错误码，比如对方不在线
 "reason":0 #挂断会话，可以设置原因
 }
