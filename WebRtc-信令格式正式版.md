@@ -1,0 +1,58 @@
+# JSON格式
+~~~
+{
+"cmd":"offer", #表示命令类型
+"from":"1",  #发送者的id
+"to":"2", #接收者的id
+"sessionId":"1212", #本次会话标识
+"payload":"", #根据cmd不同，意义也不同，可以是sdp,ice,message... ，这里是base64 编码
+"server":"", #一定表示ice server list 字符串 , 这里是base64编码
+"userAgent":"android", #平台标识
+"statusCode":0, #状态码，服务器可能设置错误码，比如对方不在线
+"reason":0 #挂断会话，可以设置原因
+}
+~~~
+
+# CMD枚举
+~~~
+const char kSDPOffer[] = "offer";  #相当于invite,此刻需要设置server,payload
+const char kSDPAnswer[] = "answer"; #对方回复的sdp，此刻有效的是payload
+const char kICECandidate[] = "candidate"; #转发ice candidate
+const char kPickup[] = "pickup"; #对方摘机，此刻可以使能音频
+const char kHangup[] = "hangup"; #对方挂断，我方也需要结束会话
+const char kMessage[] = "message"; #传送自定义消息，消息在payload中，可以是任意格式
+~~~
+
+# statusCode
+~~~
+enum StatusCode {
+ StatusOK = 0,
+ StatusPeerOffline
+};
+~~~
+
+# Reason
+~~~
+enum Reason {
+ ReasonNone,
+ ReasonBusy,
+ ReasonBadCredentials,
+ ReasonNotAnswered,
+ ReasonDeclined,
+ ReasonTimeout
+};
+~~~
+
+# server
+~~~
+[
+{
+"ttl":121212,  #turn server的账号有效期，单位为秒，目前没用到 
+"userName":"", #turn server的账号
+"password":"", #turn server的密码
+"urls":[
+"stun:stun.l.google.com:19302" #服务器地址，可以是stun,也可以是turn
+]
+}
+]
+~~~
