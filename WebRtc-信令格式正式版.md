@@ -59,7 +59,7 @@ payload:
 
 type 有如下类型：
 pickup:摘机
-hangup:挂断
+hangup:挂机
 unlock:开锁
 elevator:梯控，召梯:"data":"1", 授权:"data":"2"
 ~~~
