@@ -60,3 +60,50 @@ enum Reason {
 }
 ]
 ~~~
+
+# 开锁
+~~~
+cmd: message
+payload: 
+{
+ "type":"unlock",
+ "data":"",
+ "id":"标识本次命令的id",
+ "ack":false/true,
+ "result":0
+}
+~~~
+# 文本
+~~~
+cmd:message
+payload:
+{
+ "type":"unlock",
+ "data":"",
+ "id":"标识本次命令的id",
+ "ack":false/true,
+ "result":0
+}
+~~~
+# 梯控
+~~~
+cmd:message
+payload:
+{
+ "type":"elevator",
+ "data":"", # '1'=召梯，'2'=授权
+ "id":"标识本次命令的id",
+ "ack":false/true,
+ "result":0
+}
+~~~
+
+# 备注
+~~~
+如上所述，cmd=message 的payload格式都是一样的，包含了发起和应答两种场景。具体正文放在data中。
+result可能有：
+0:成功
+1:无授权
+2:不支持的命令
+3：其他错误
+~~~
