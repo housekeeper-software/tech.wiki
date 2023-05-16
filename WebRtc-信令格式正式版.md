@@ -62,6 +62,7 @@ pickup:摘机
 hangup:挂机
 unlock:开锁
 elevator:梯控，召梯:"data":"1", 授权:"data":"2"
+text:文本消息,消息正文需要base64
 ~~~
 
 # result可能取值
