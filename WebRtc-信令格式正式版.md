@@ -10,7 +10,6 @@
 "userAgent":"android", #平台标识
 "timestamp":"2023-05-17T05:52:01.123Z", #消息发送时间,ISO8601 format
 "statusCode":0, #状态码，服务器可能设置错误码，比如对方不在线
-"reason":0 #挂断会话，可以设置原因
 }
 
 server:只需要在offer的时候提供，其他命令无需提供。接收方应当使用此地址信息用于webrtc地址协商。 
@@ -22,8 +21,6 @@ server:只需要在offer的时候提供，其他命令无需提供。接收方�
 const char kSDPOffer[] = "offer";  #相当于invite,此刻需要设置server,payload
 const char kSDPAnswer[] = "answer"; #对方回复的sdp，此刻有效的是payload
 const char kICECandidate[] = "candidate"; #转发ice candidate
-const char kPickup[] = "pickup"; #对方摘机，此刻可以使能音频
-const char kHangup[] = "hangup"; #对方挂断，我方也需要结束会话
 const char kMessage[] = "message"; #传送自定义消息，消息在payload中，可以是任意格式,注意开锁指令等需要使用这个信令
 ~~~
 
@@ -32,18 +29,6 @@ const char kMessage[] = "message"; #传送自定义消息，消息在payload中�
 enum StatusCode {
  StatusOK = 0,
  StatusPeerOffline
-};
-~~~
-
-# Reason
-~~~
-enum Reason {
- ReasonNone,
- ReasonBusy,
- ReasonBadCredentials,
- ReasonNotAnswered,
- ReasonDeclined,
- ReasonTimeout
 };
 ~~~
 
@@ -60,52 +45,39 @@ enum Reason {
 }
 ]
 ~~~
-
-# 开锁
+# 消息命令的payload格式约定
 ~~~
 cmd: message
 payload: 
 {
- "type":"unlock",
- "data":"",
+ "type":"消息类型",
+ "data":"", #消息正文
  "id":"标识本次命令的id",
  "ack":false/true,
- "result":0
+ "result":0 #命令执行结果
 }
-~~~
-# 文本
-~~~
-cmd:message
-payload:
-{
- "type":"unlock",
- "data":"",
- "id":"标识本次命令的id",
- "ack":false/true,
- "result":0
-}
-~~~
-# 梯控
-~~~
-cmd:message
-payload:
-{
- "type":"elevator",
- "data":"", # '1'=召梯，'2'=授权
- "id":"标识本次命令的id",
- "ack":false/true,
- "result":0
-}
+
+type 有如下类型：
+pickup:摘机
+hangup:挂断
+unlock:开锁
+elevator:梯控，召梯:"data":"1", 授权:"data":"2"
 ~~~
 
-# 备注
+# result可能取值
 ~~~
-如上所述，cmd=message 的payload格式都是一样的，包含了发起和应答两种场景。具体正文放在data中。
-result可能有：
-0:成功
-1:无授权
-2:不支持的命令
-3：其他错误
+enum Result {
+ ResultNone, #没有错误
+ ResultBusy, #对方忙碌，无法接收
+ ResultBadCredentials, #非法授权
+ ResultNotAnswered, #没有应答
+ ResultTimeout #超时
+};
+~~~
+
+# 拒绝接听的处理办法
+~~~
+对端收到 offer，但此刻不能接听，比如正在处理其他呼叫。可以通过 cmd=message，发送hangup，result： ResultBusy
 ~~~
 
 # 协议传输
