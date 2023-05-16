@@ -21,7 +21,7 @@ server:只需要在offer的时候提供，其他命令无需提供。接收方�
 const char kSDPOffer[] = "offer";  #相当于invite,此刻需要设置server,payload
 const char kSDPAnswer[] = "answer"; #对方回复的sdp，此刻有效的是payload
 const char kICECandidate[] = "candidate"; #转发ice candidate
-const char kMessage[] = "message"; #传送自定义消息，消息在payload中，可以是任意格式,注意开锁指令等需要使用这个信令
+const char kMessage[] = "message"; #传送自定义消息，消息在payload中
 ~~~
 
 # statusCode
