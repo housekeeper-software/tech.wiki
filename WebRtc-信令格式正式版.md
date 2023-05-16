@@ -24,7 +24,7 @@ const char kSDPAnswer[] = "answer"; #对方回复的sdp，此刻有效的是payl
 const char kICECandidate[] = "candidate"; #转发ice candidate
 const char kPickup[] = "pickup"; #对方摘机，此刻可以使能音频
 const char kHangup[] = "hangup"; #对方挂断，我方也需要结束会话
-const char kMessage[] = "message"; #传送自定义消息，消息在payload中，可以是任意格式
+const char kMessage[] = "message"; #传送自定义消息，消息在payload中，可以是任意格式,注意开锁指令等需要使用这个信令
 ~~~
 
 # statusCode
