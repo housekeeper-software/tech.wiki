@@ -72,7 +72,7 @@ enum Result {
  ResultBusy, #对方忙碌，无法接收
  ResultBadCredentials, #非法授权
  ResultNotAnswered, #没有应答
- ResultNotExist #session,
+ ResultNotExist #session 不存在
  ResultPickupOtherDevice, #在其他设备上接听，可以在 data中给出具体哪个设备接听
 };
 ~~~
