@@ -10,7 +10,7 @@
 "userAgent":"android/version;room/version 或者 mobile/version 或者 outdoor/version", #这里的room/version，表示室内机，mobile/version表示移动端，outdoor/version表示室外机,后面的版本表示产品版本。  
 "timestamp":"2023-05-17T05:52:01.123Z", #消息发送时间,ISO8601 format
 "statusResponse":{
- "statusCode":"200",200表示转发成功，404表示没有找到这个id,或者对方不在线,400表示请求参数错误
+ "statusCode": "404" 表示没有找到这个id,或者对方不在线,"400"表示请求参数错误
  "description":"peer offline"
 }
 }
@@ -21,6 +21,8 @@ iceServerList:只需要在offer的时候提供，其他命令无需提供。接�
 
 # CMD枚举
 ~~~
+const char kPing[] = "PING"; 用于测试对方是否在线
+const char kPong[]= "PONG"; 
 const char kSDPOffer[] = "SDP_OFFER";  #相当于invite,此刻需要设置iceServerList,payload
 const char kSDPAnswer[] = "SDP_ANSWER"; #对方回复的sdp，此刻有效的是payload
 const char kICECandidate[] = "ICE_CANDIDATE"; #转发ice candidate
@@ -51,17 +53,17 @@ payload:
 {
  "type":"消息类型",
  "data":"", #消息正文
+ "ack":true
  "result":0 #命令执行结果
 }
 
 type 有如下类型：
-ping:测试对方是否在线，对方回复 pong
 decline:拒绝接受会话请求,可以在 result提供原因
 pickup:摘机,无需回复
 hangup:挂机 无需回复
-unlock:开锁 需要回复 unlock_ack
-elevator:梯控，召梯:"data":"1", 授权:"data":"2", 需要回复: evevator_ack
-text:文本消息,消息正文需要base64, 可选回复:text_ack
+unlock:开锁 需要回复
+elevator:梯控，召梯:"data":"1", 授权:"data":"2", 需要回复
+text:文本消息,消息正文需要base64, 可选回复
 如果上述指令与session无关，则sessionid为空
 ~~~
 
@@ -87,11 +89,21 @@ enum Result {
 可以有两种方式：
 1.通过 websocket，这个需要服务器支持，服务器可以部署在社区里，或者云端，根据场景而定。  
 2.通过 http 点对点发送。双方均需要侦听在 18080 端口，发送消息直接往对方这个端口发送，从这个端口接收其他端的消息。
+  如果是别墅方案，这个端口通过ssdp协议约定，如果是普通方案，需要强制约定。 
 一般来说，室内机和室外机两种方式同时支持（除非是不支持点对点连接的场景），其他端只需要支持websocket即可。
 ~~~
 
 # websocket 协议头定制
 ~~~
+X-Genius-GroupId: 这里可以设置为familyId,如果是普通室外机，可以设置为社区ID
 X-Genius-ClientId: userid
 X-Genius-UserAgent: android/version;room/version
 ~~~
+
+# http server 基本接口规范
+~~~
+1. http://host:18080/signaling,用于发送上述的协议
+~~~
+
+# 特别注意
+我们不使用webrtc数据通道传输指令，因为有些指令并不依赖webrtc通话
