@@ -89,3 +89,10 @@ enum Result {
 2.通过 udp 点对点发送。双方均需要侦听在 9988端口，发送消息直接往对方这个端口发送，从这个端口接收其他端的消息。 
 一般来说，室内机和室外机两种方式同时支持（除非是不支持点对点连接的场景），其他端只需要支持websocket即可。
 ~~~
+
+# websocket 协议头定制
+~~~
+X-Genius-ClientId: userid
+X-Genius-UserAgent: Linux/android
+X-Genius-DeviceType: outdoor/room/mobile
+~~~
