@@ -1,38 +1,37 @@
 # JSON格式
 ~~~
 {
-"cmd":"offer", #表示命令类型
+"cmd":"SDP_OFFER", #表示命令类型
 "from":"1",  #发送者的id
 "to":"2", #接收者的id
 "sessionId":"1212", #本次会话标识
 "payload":"", #根据cmd不同，意义也不同，可以是sdp,ice,message... ，这里是base64 编码
-"server":"", #一定表示ice server list 字符串 , 这里是base64编码
-"userAgent":"android", #平台标识
+"iceServerList":"", #一定表示ice server list 字符串 , 这里是base64编码
+"userAgent":"android/version;room/version 或者 mobile/version 或者 outdoor/version", #这里的room/version，表示室内机，mobile/version表示移动端，outdoor/version表示室外机,后面的版本表示产品版本。  
 "timestamp":"2023-05-17T05:52:01.123Z", #消息发送时间,ISO8601 format
-"statusCode":0, #状态码，服务器可能设置错误码，比如对方不在线
+"statusResponse":{
+ "statusCode":"200",200表示转发成功，404表示没有找到这个id,或者对方不在线,400表示请求参数错误
+ "description":"peer offline"
+}
 }
 
-server:只需要在offer的时候提供，其他命令无需提供。接收方应当使用此地址信息用于webrtc地址协商。 
-发起方应当在呼叫时从服务器申请地址，否则存在账号过期的风险
+iceServerList:只需要在offer的时候提供，其他命令无需提供。接收方应当使用此地址信息用于webrtc地址协商。 
+发起方应当在呼叫时从服务器申请地址，否则存在账号过期的风险 
+如果服务器无法将消息提交给对方，则返回错误，from："server"，
 ~~~
 
 # CMD枚举
 ~~~
-const char kSDPOffer[] = "offer";  #相当于invite,此刻需要设置server,payload
-const char kSDPAnswer[] = "answer"; #对方回复的sdp，此刻有效的是payload
-const char kICECandidate[] = "candidate"; #转发ice candidate
-const char kMessage[] = "message"; #传送自定义消息，消息在payload中
+const char kSDPOffer[] = "SDP_OFFER";  #相当于invite,此刻需要设置server,payload
+const char kSDPAnswer[] = "SDP_ANSWER"; #对方回复的sdp，此刻有效的是payload
+const char kICECandidate[] = "ICE_CANDIDATE"; #转发ice candidate
+const char kStatusReponse[]= "STATUS_RESPONSE";表示服务器的状态回复，只有当失败的时候才会回复
+const char kGoAway[]="GO_AWAY"; 表示直接结束会话，对端无法回复
+const char kMessage[] = "MESSAGE"; #传送自定义消息，消息在payload中
 ~~~
 
-# statusCode
-~~~
-enum StatusCode {
- StatusOK = 0,
- StatusPeerOffline
-};
-~~~
 
-# server
+# iceServerList
 ~~~
 [
 {
@@ -52,17 +51,18 @@ payload:
 {
  "type":"消息类型",
  "data":"", #消息正文
- "id":"标识本次命令的id",
- "ack":false/true,
  "result":0 #命令执行结果
 }
 
 type 有如下类型：
-pickup:摘机
-hangup:挂机
-unlock:开锁
-elevator:梯控，召梯:"data":"1", 授权:"data":"2"
-text:文本消息,消息正文需要base64
+ping:测试对方是否在线，对方回复 pong
+decline:拒绝接受会话请求,可以在 result提供原因
+pickup:摘机,无需回复
+hangup:挂机 无需回复
+unlock:开锁 需要回复 unlock_ack
+elevator:梯控，召梯:"data":"1", 授权:"data":"2", 需要回复: evevator_ack
+text:文本消息,消息正文需要base64, 可选回复:text_ack
+如果上述指令与session无关，则sessionid为空
 ~~~
 
 # result可能取值
@@ -79,7 +79,7 @@ enum Result {
 
 # 拒绝接听的处理办法
 ~~~
-对端收到 offer，但此刻不能接听，比如正在处理其他呼叫。可以通过 cmd=message，发送type:hangup，result:ResultBusy
+对端收到 offer，但此刻不能接听，比如正在处理其他呼叫。可以通过 cmd=message，发送type:decline，result:ResultBusy
 ~~~
 
 # 协议传输
@@ -93,6 +93,5 @@ enum Result {
 # websocket 协议头定制
 ~~~
 X-Genius-ClientId: userid
-X-Genius-UserAgent: Linux/android
-X-Genius-DeviceType: outdoor/room/mobile
+X-Genius-UserAgent: android/version;room/version
 ~~~
