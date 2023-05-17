@@ -17,16 +17,13 @@
 
 iceServerList:只需要在offer的时候提供，其他命令无需提供。接收方应当使用此地址信息用于webrtc地址协商。 
 发起方应当在呼叫时从服务器申请地址，否则存在账号过期的风险 
-如果服务器无法将消息提交给对方，则返回错误，from："server"，
 ~~~
 
 # CMD枚举
 ~~~
-const char kSDPOffer[] = "SDP_OFFER";  #相当于invite,此刻需要设置server,payload
+const char kSDPOffer[] = "SDP_OFFER";  #相当于invite,此刻需要设置iceServerList,payload
 const char kSDPAnswer[] = "SDP_ANSWER"; #对方回复的sdp，此刻有效的是payload
 const char kICECandidate[] = "ICE_CANDIDATE"; #转发ice candidate
-const char kStatusReponse[]= "STATUS_RESPONSE";表示服务器的状态回复，只有当失败的时候才会回复
-const char kGoAway[]="GO_AWAY"; 表示直接结束会话，对端无法回复
 const char kMessage[] = "MESSAGE"; #传送自定义消息，消息在payload中
 ~~~
 
@@ -43,6 +40,9 @@ const char kMessage[] = "MESSAGE"; #传送自定义消息，消息在payload中
 ]
 }
 ]
+
+urls一般是这样的格式： stun:ip:port，或者stun:host:port，表示stun服务器
+如果是turn服务器：turn:ip:port,或者 turn:host:port,turn服务器一般设置username和password，而stun一般不用设置
 ~~~
 # 消息命令的payload格式约定
 ~~~
