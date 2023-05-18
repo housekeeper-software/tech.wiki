@@ -57,7 +57,7 @@ gn gen out/Debug --args='target_os="linux"
  use_custom_libcxx=false 
  use_rtti=false 
  use_custom_libcxx_for_host=false 
- use_partition_alloc=false 
+ use_partition_alloc=true  
  use_allocator_shim=false 
  use_allocator="none" 
  use_glib=false 
