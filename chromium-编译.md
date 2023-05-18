@@ -41,3 +41,26 @@ gclient sync --with_branch_heads
 autoninja -C out/Debug base
 
 ~~~
+
+# 编译 88.0.4324.182
+~~~
+gn gen out/Debug --args='target_os="linux"  
+ target_cpu="x64"   
+ is_debug=true 
+ is_clang=false 
+ is_official_build=false 
+ enable_nacl=false 
+ treat_warnings_as_errors=false 
+ is_component_build=true 
+ use_cups=false   
+ use_custom_libcxx=false 
+ use_rtti=false 
+ use_custom_libcxx_for_host=false 
+ use_glib=false 
+ use_dbus=false 
+ use_gold=true 
+ use_goma=false 
+ use_lld=false 
+ use_udev=false'
+~~~
+
