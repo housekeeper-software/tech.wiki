@@ -102,7 +102,7 @@ X-Genius-UserAgent: android/version;room/version
 
 # http server 基本接口规范
 ~~~
-1. http://host:18080/signaling,用于发送上述的协议
+1. http://host:18080/api/signaling,用于发送上述的协议
 ~~~
 
 # 特别注意
