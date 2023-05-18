@@ -44,6 +44,7 @@ autoninja -C out/Debug base
 
 # 编译 88.0.4324.182
 ~~~
+
 gn gen out/Debug --args='target_os="linux"  
  target_cpu="x64"   
  is_debug=true 
@@ -56,6 +57,9 @@ gn gen out/Debug --args='target_os="linux"
  use_custom_libcxx=false 
  use_rtti=false 
  use_custom_libcxx_for_host=false 
+ use_partition_alloc=false 
+ use_allocator_shim=false 
+ use_allocator="none" 
  use_glib=false 
  use_dbus=false 
  use_gold=true 
