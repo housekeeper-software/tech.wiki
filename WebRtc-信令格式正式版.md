@@ -59,8 +59,8 @@ payload:
 
 type 有如下类型：
 invite: 在发送offer之前，需要发送invite给对方，可以在data中放置一张快照，base64编码
-pickup:摘机,无需回复
-hangup:挂机 无需回复
+pickup:摘机,需要回复，但收到摘机指令之后，需要通知其他响应端hangup,result：ResultPickupOtherDevice
+hangup:挂机 需要回复
 unlock:开锁 需要回复
 elevator:梯控，召梯:"data":"1", 授权:"data":"2", 需要回复
 text:文本消息,消息正文需要base64, 可选回复
