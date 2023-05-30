@@ -27,6 +27,7 @@ const char kSDPAnswer[] = "SDP_ANSWER"; #对方回复的sdp，此刻有效的是
 const char kICECandidate[] = "ICE_CANDIDATE"; #转发ice candidate
 以上三个指令是用于webrtc交换信令
 const char kMessage[] = "MESSAGE"; #传送自定义消息，消息在payload中
+这个表示扩展的自定义消息，用于实现非webrtc的消息传递
 ~~~
 
 
