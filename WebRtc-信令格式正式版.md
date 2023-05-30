@@ -8,6 +8,7 @@
 "payload":"", #根据cmd不同，意义也不同，可以是sdp,ice,message... ，这里是base64 编码
 "iceServerList":"", #一定表示ice server list 字符串 , 这里是base64编码
 "userAgent":"android/version;room/version 或者 mobile/version 或者 outdoor/version", #这里的room/version，表示室内机，mobile/version表示移动端，outdoor/version表示室外机,后面的版本表示产品版本。  
+
 "timestamp":"2023-05-17T05:52:01.123Z", #消息发送时间,ISO8601 format
 "statusResponse":{
  "statusCode": "404" 表示没有找到这个id,或者对方不在线,"400"表示请求参数错误
@@ -21,11 +22,10 @@ iceServerList:只需要在offer的时候提供，其他命令无需提供。接�
 
 # CMD枚举
 ~~~
-const char kPing[] = "PING"; 用于测试对方是否在线
-const char kPong[]= "PONG"; 
-const char kSDPOffer[] = "SDP_OFFER";  #相当于invite,此刻需要设置iceServerList,payload
+const char kSDPOffer[] = "SDP_OFFER";  #此刻需要设置iceServerList,payload
 const char kSDPAnswer[] = "SDP_ANSWER"; #对方回复的sdp，此刻有效的是payload
 const char kICECandidate[] = "ICE_CANDIDATE"; #转发ice candidate
+以上三个指令是用于webrtc交换信令
 const char kMessage[] = "MESSAGE"; #传送自定义消息，消息在payload中
 ~~~
 
@@ -58,7 +58,7 @@ payload:
 }
 
 type 有如下类型：
-decline:拒绝接受会话请求,可以在 result提供原因
+invite: 在发送offer之前，需要发送invite给对方，可以在data中放置一张快照，base64编码
 pickup:摘机,无需回复
 hangup:挂机 无需回复
 unlock:开锁 需要回复
@@ -71,25 +71,20 @@ text:文本消息,消息正文需要base64, 可选回复
 ~~~
 enum Result {
  ResultNone, #没有错误
- ResultBusy, #对方忙碌，无法接收
+ ResultDecline,#直接拒绝，呼叫过程将中止
+ ResultBusy, #对方忙碌，无法接收，呼叫过程将继续执行
  ResultBadCredentials, #非法授权
- ResultNotAnswered, #没有应答
  ResultNotExist #session 不存在
  ResultPickupOtherDevice, #在其他设备上接听，可以在 data中给出具体哪个设备接听
 };
-~~~
-
-# 拒绝接听的处理办法
-~~~
-对端收到 offer，但此刻不能接听，比如正在处理其他呼叫。可以通过 cmd=message，发送type:decline，result:ResultBusy
 ~~~
 
 # 协议传输
 ~~~
 可以有两种方式：
 1.通过 websocket，这个需要服务器支持，服务器可以部署在社区里，或者云端，根据场景而定。  
-2.通过 http 点对点发送。双方均需要侦听在 18080 端口，发送消息直接往对方这个端口发送，从这个端口接收其他端的消息。
-  如果是别墅方案，这个端口通过ssdp协议约定，如果是普通方案，需要强制约定。 
+2.通过 udp 点对点发送。双方均需要侦听在 18080 端口，发送消息直接往对方这个端口发送，从这个端口接收其他端的消息。
+  如果是别墅方案，这个端口通过ssdp协议约定(复用以前的sip端口)，如果是普通方案，需要强制约定。 
 一般来说，室内机和室外机两种方式同时支持（除非是不支持点对点连接的场景），其他端只需要支持websocket即可。
 ~~~
 
@@ -100,9 +95,14 @@ X-Genius-ClientId: userid
 X-Genius-UserAgent: android/version;room/version
 ~~~
 
-# http server 基本接口规范
+# 发起会话流程
 ~~~
-1. http://host:18080/api/signaling,用于发送上述的协议
+1.发起方先方式  cmd:message, type:invite 
+2.接收方根据情况回复，ack=true,result：ResultNone 表示同意，其他则表示拒绝，同时表示原因。 
+3.在如下情况需要拒绝：
+  a) 当前会话已经接通
+  b) 已经接通了这个用户的会话，可能在多个通道收到同一个sessionid表示的请求。
+  c) 其他
 ~~~
 
 # 特别注意
