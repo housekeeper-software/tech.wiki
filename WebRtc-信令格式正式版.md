@@ -96,7 +96,7 @@ X-Genius-ClientId: userid
 X-Genius-Key:xxxx
 X-Genius-Nonce=16位随机数
 X-Genius-Timestamp=2018-01-29T04:43:02.999Z
-X-Genius-Signature=, 将所有key（除了Signature)按照字典序排序，最后在拼接成 key=value&key=value,算法： hexencode(HMAC-SHA256(message))
+X-Genius-Signature=, 将所有key（除了Signature,ClientId)按照字典序排序，最后在拼接成 key=value&key=value,算法： hexencode(HMAC-SHA256(message))
 ,AppSecret需要通过其他途径获得
 
 ~~~
