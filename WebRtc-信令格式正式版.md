@@ -92,7 +92,6 @@ enum Result {
 
 # websocket 协议头定制
 ~~~
-X-Genius-GroupId: 别墅方案，可以设置为familyId, 社区方案可以设置为社区ID
 X-Genius-ClientId: userid
 X-Genius-AppKey:xxxx
 X-Genius-Timestamp=2018-01-29T04:43:02.999Z
