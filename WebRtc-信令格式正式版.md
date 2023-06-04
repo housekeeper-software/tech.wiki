@@ -92,7 +92,7 @@ enum Result {
 
 # websocket 协议头定制
 ~~~
-X-Genius-GroupId: 这里可以设置为familyId,如果是普通室外机，可以设置为社区ID
+X-Genius-GroupId: 别墅方案，可以设置为familyId, 社区方案可以设置为社区ID
 X-Genius-ClientId: userid
 X-Genius-UserAgent: android/version;room/version
 ~~~
