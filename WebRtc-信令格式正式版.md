@@ -11,7 +11,7 @@
 
 "timestamp":"2023-05-17T05:52:01.123Z", #消息发送时间,ISO8601 format
 "statusResponse":{
- "statusCode": "404" 表示没有找到这个id,或者对方不在线,"400"表示请求参数错误
+ "statusCode": 404 表示没有找到这个id,或者对方不在线,400表示请求参数错误
  "description":"peer offline"
 }
 }
