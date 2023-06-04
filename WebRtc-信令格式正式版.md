@@ -11,7 +11,7 @@
 
 "timestamp":"2023-05-17T05:52:01.123Z", #消息发送时间,ISO8601 format
 "statusResponse":{
- "statusCode": 404 表示没有找到这个id,或者对方不在线,400表示请求参数错误
+ "statusCode": 200，表示转发成功，404 表示没有找到这个id,或者对方不在线,400表示请求参数错误
  "description":"peer offline"
 }
 }
@@ -19,6 +19,7 @@
 iceServerList:只需要在offer的时候提供，其他命令无需提供。接收方应当使用此地址信息用于webrtc地址协商。 
 发起方应当在呼叫时从服务器申请地址，否则存在账号过期的风险 
 userAgent是对接收方使用的，服务器并不关心
+客户端无需设置： statusResponse，这是服务器回复发送端才使用
 ~~~
 
 # CMD枚举
