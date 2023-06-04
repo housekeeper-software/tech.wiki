@@ -53,6 +53,7 @@ cmd: message
 payload: 
 {
  "type":"消息类型",
+ "encode":true, #data是否base64编码
  "data":"", #消息正文
  "ack":true
  "result":0 #命令执行结果
