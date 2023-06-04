@@ -20,6 +20,13 @@ iceServerList:只需要在offer的时候提供，其他命令无需提供。接�
 发起方应当在呼叫时从服务器申请地址，否则存在账号过期的风险 
 userAgent是对接收方使用的，服务器并不关心
 客户端无需设置： statusResponse，这是服务器回复发送端才使用
+enum StatusCode {
+ StatusOK = 200, 如果转发成功，服务器一定会回复200
+ StatusBadRequest = 400, //表示请求的参数异常
+ StatusForbidden = 403, //表示禁止访问
+ StatusNotFound = 404, //表示to指向的用户不在线
+ StatusMethodNotAllowed = 405, //cmd：不规范
+};
 ~~~
 
 # CMD枚举
