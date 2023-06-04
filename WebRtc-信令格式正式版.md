@@ -94,7 +94,12 @@ enum Result {
 ~~~
 X-Genius-GroupId: 别墅方案，可以设置为familyId, 社区方案可以设置为社区ID
 X-Genius-ClientId: userid
-X-Genius-UserAgent: android/version;room/version
+X-Genius-AppKey:xxxx
+X-Genius-Timestamp=2018-01-29T04:43:02.999Z
+X-Genius-Nonce=16位随机数
+X-Genius-Signature=, 将所有key（除了Signature)按照字典序排序，最后在拼接成 key=value&key=value,算法： hexencode(HMAC-SHA256(message))
+,AppSecret需要通过其他途径获得
+
 ~~~
 
 # 发起会话流程
