@@ -102,7 +102,6 @@ enum Result {
 # websocket 协议头定制
 ~~~
 X-Genius-ClientId: userid
-X-Genius-UserAgent=android/version;room/version
 X-Genius-Key:xxxx
 X-Genius-Nonce=16位随机数
 X-Genius-Timestamp=2018-01-29T04:43:02.999Z
