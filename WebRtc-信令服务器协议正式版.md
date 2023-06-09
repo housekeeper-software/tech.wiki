@@ -123,3 +123,26 @@ websocket的路由发送invite，如果在规定的时间内没有回复，则�
 ~~~
 我们不使用webrtc数据通道传输指令，因为有些指令并不依赖webrtc通话
 ~~~
+
+# webrtc的呼叫逻辑
+~~~
+webrtc有着固定的呼叫逻辑。对webrtc来说，当我们需要呼叫对方的时候，按照如下步骤进行：
+1）创建webrtc peerconnection，一般首先需要设置 ice server list，如上所示，包含stun和turn服务器信息。其中stun服务器一般不需要账号，但turn服务器一般需要认证。
+2）peerconnection 生成 offer，就是jsep中描述的信息，通过websocket或者其他通道传递给被叫方。
+3）被叫方收到offer之后，解析ice serverlist，然后初始化peerconnection，然后将jsep传递给peerconnection
+4）被叫方根据offer生成对应的answer，通过网络传给主叫方
+5）主被双方开始交换ice信息，寻找合适的媒体传输通道。如果点对点不成功，最终会经过turn服务器进行中转。如果配置turn服务器，呼叫总是能够成功。
+6）一旦传输通道协商好之后，通话正式开始。
+~~~
+
+# 针对可视对讲领域的特别定制流程
+~~~
+webrtc本身没有早期媒体（就是在接听之前传输视频）的能力，所以，要对webrtc自己的逻辑适当的定制，具体如下：
+1）在接听之前，将webrtc静音，具体是设置 peerconnection.SetAudioPlayout(false),SetAudioRecording(false)
+2) 被叫方接听之后，在将上述两个设置为true。 
+需要注意的是，webrtc不能先协商一个通道（比如视频），然后中途再协商另外一个通道，所以，一开始协商的时候，音视频均需要同时协商。
+通过静音的方式模拟接听的效果。
+另外，就是视频的单向传输，室外机和室内机基本都是单向传输视频。
+主叫方可以指定视频：webrtc::RtpTransceiverDirection::kSendOnly（java或者js中应该有类似设置）
+作为被叫方不能指定。但是，可以在给peerconnection设置主叫方的offer，修改视频的媒体方向。然后再生成answer。
+记住，单向视频可以提高设备多路会话的承载能力。
