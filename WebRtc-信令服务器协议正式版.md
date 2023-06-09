@@ -34,15 +34,16 @@ statusCode：取值只包括200：表示消息转发成功，404：对方离线�
          "userName":"",
          "password":"",
          "urls":[
-            "stun:stun.l.google.com:19302"
+            "stun:stun.l.google.com:19302"  #这个是google免费的stun服务器，这里没有配置turn服务器，因为后期再部署。
          ]
       }
    ],
    "jsep":"base64"
 }
-type:表示消息类型：SDP_OFFER：表示向对方提供offer，SDP_ANSWER：表示向对方提供offer，ICE_CANDIDATE：表示ice协商消息
+type:表示消息类型：SDP_OFFER：表示向对方提供offer，SDP_ANSWER：表示向对方提供answer，ICE_CANDIDATE：表示ice协商消息
 server：当type=SDP_OFFER 时需要提供给对方，本次所用的ICE服务器信息。其他类型不需要，可以不提供。
-jsep：经过base64编码的webrtc sdp或者ice详细信息。这个由webrtc生成，可以直接给webrtc。
+jsep：经过base64编码的webrtc sdp或者ice详细信息。这个由webrtc生成，可以直接给webrtc。这里经由base64编码，是因为上层一般不会关心里面具体的内容，直接传给
+webrtc即可。
 ~~~
 
 # 消息负载,为实现门禁的状态交互，也可以用于文字聊天
