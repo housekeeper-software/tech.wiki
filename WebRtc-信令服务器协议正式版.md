@@ -146,6 +146,7 @@ webrtc本身没有早期媒体（就是在接听之前传输视频）的能力�
 主叫方可以指定视频：webrtc::RtpTransceiverDirection::kSendOnly（java或者js中应该有类似设置）
 作为被叫方不能指定。但是，可以在给peerconnection设置主叫方的offer，修改视频的媒体方向。然后再生成answer。
 记住，单向视频可以提高设备多路会话的承载能力。
+~~~
 
 # signal服务器的一些约束
 ~~~
