@@ -146,3 +146,31 @@ webrtc本身没有早期媒体（就是在接听之前传输视频）的能力�
 主叫方可以指定视频：webrtc::RtpTransceiverDirection::kSendOnly（java或者js中应该有类似设置）
 作为被叫方不能指定。但是，可以在给peerconnection设置主叫方的offer，修改视频的媒体方向。然后再生成answer。
 记住，单向视频可以提高设备多路会话的承载能力。
+
+# signal服务器的一些约束
+~~~
+信号服务器只关心外层协议，如文章开始所示。只要保持外层协议不变，可以自行扩展协议的具体内容。 
+具体来说，signal服务器通过设备端登录的时候提供的clientid，标识连接的身份。并通过协议中的to字段，转发给指定的连接。
+如果to指定的连接不存在，则通过statusResponse返回错误给发送方。如果转发成功，也会给发送方回复，此刻statusResponse中的statusCode:200.  
+客户端一旦发现收到的协议包中存在statusResponse节点，一定是sigal服务器回复的，是对最近所发包的状态回复。通讯双方交换的包不能包含statusResponse节点。
+
+signal服务器没有数据库，也不依赖其他的服务（除了认证），所以，服务器本身的状态极其简单，客户端掉线之后，直接删除。因而，signal服务器不判断to指定的用户
+是否合法。
+signal服务器对客户端登录时候的认证。
+客户端登录signal服务器需要拥有一个key和一个secret，这个可以通过其他业务系统获取。secret用来对登录信息进行加密，加密算法参考别墅门口机。
+signal服务器预先配置一个认证服务器的接口地址。将使用 key 和clientid请求对方，以获得secret。
+然后用secret对登录信息进行解密。如果解密成功，则允许登录，否则将中断连接。
+第三方认证服务器需要提供认证接口（POST），
+请求方发送json格式：
+{
+"X-Genius-ClientId":"客户端的id",
+"X-Genius-Key":"客户端指定的key"
+}
+认证方返回：
+{
+"code":200,表示成功，其他表示失败
+"secret":"xxx",密钥
+}
+
+为减少对认证服务器的压力，提高登录效率，signal服务器有cache（是内存cache，不是redis），可以指定secret的有效时间。
+~~~
