@@ -175,3 +175,461 @@ signal服务器预先配置一个认证服务器的接口地址。将使用 key 
 
 为减少对认证服务器的压力，提高登录效率，signal服务器有cache（是内存cache，不是redis），可以指定secret的有效时间。
 ~~~
+
+# 客户端信令解析和处理的参考代码
+~~~
+//////////////////////
+//头文件定义
+#ifndef WEBRTC_WEBRTC_MESSAGE_H_
+#define WEBRTC_WEBRTC_MESSAGE_H_
+
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+#include "base/macros.h"
+#include "base/time/time.h"
+#include "base/values.h"
+
+namespace webrtc {
+//https://github.com/housekeeper-software/tech/wiki/WebRtc-%E4%BF%A1%E4%BB%A4%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%8D%8F%E8%AE%AE%E6%AD%A3%E5%BC%8F%E7%89%88
+extern const char kTypeWebRtc[];
+extern const char kTypeMessage[];
+
+//subtype with kTypeWebRtc
+extern const char kSDPOffer[];
+extern const char kSDPAnswer[];
+extern const char kICECandidate[];
+
+//subtype with kTypeMessage
+extern const char kTypeInvite[];
+extern const char kTypePickup[];
+extern const char kTypeHangup[];
+extern const char kTypeUnlock[];
+extern const char kTypeElevator[];
+extern const char kTypeText[];
+
+struct IceServer {
+ std::string username;
+ std::string password;
+ std::vector<std::string> urls;
+};
+
+class IceServerList {
+public:
+ IceServerList();
+ virtual ~IceServerList();
+ IceServerList(const IceServerList &);
+ IceServerList &operator=(const IceServerList &);
+
+ static bool FromJson(const base::DictionaryValue *root, IceServerList *ice_server_list);
+ std::string ToString() const;
+ void ToJson(base::DictionaryValue *root) const;
+ void AddServer(const IceServer &server);
+
+ std::vector<IceServer> server_list;
+};
+
+class UserAgent {
+public:
+ UserAgent();
+ virtual ~UserAgent();
+ UserAgent(const UserAgent &);
+ UserAgent &operator=(const UserAgent &);
+ static bool FromString(const std::string &str, UserAgent *user_agent);
+ std::string ToString() const;
+
+ std::pair<std::string, std::string> platform_version;
+ std::pair<std::string, std::string> device_version;
+};
+
+enum StatusCode {
+ StatusOK = 200,
+ StatusBadRequest = 400,
+ StatusNotFound = 404,
+};
+
+/*
+{
+   "from":"1",
+   "to":"2",
+   "type":"webrtc",
+   "timestamp":"2023-05-17T05:52:01.123Z",
+   "userAgent":"platform/version;app/version",
+   "sessionId":"xxxxx",
+   "payload":"ssss",
+   "statusResponse":{
+      "statusCode":200,
+      "description":"peer offline"
+   }
+}
+ */
+class SingalMessage {
+public:
+ SingalMessage();
+ virtual ~SingalMessage();
+ SingalMessage(const SingalMessage &);
+ SingalMessage &operator=(const SingalMessage &);
+
+ static bool FromString(const std::string &json, SingalMessage *message);
+ static bool FromByteArray(const uint8_t *data, size_t len, SingalMessage *message);
+ std::string ToString() const;
+
+ std::string from; //sender userid
+ std::string to; //target userid
+ std::string type;
+ base::Time timestamp;
+ UserAgent user_agent;
+ std::string sessiond_id;
+ std::string payload; //webrtc payload,or message payload
+
+ int status_code; //200:success, see StatusCode
+ std::string status_description;
+};
+
+/*
+{
+   "type":"SDP_OFFER",
+   "server":[
+      {
+         "userName":"",
+         "password":"",
+         "urls":[
+            "stun:stun.l.google.com:19302"
+         ]
+      }
+   ],
+   "jsep":"base64"
+}
+ */
+class WebRtcMessage {
+public:
+ WebRtcMessage();
+ virtual ~WebRtcMessage();
+ WebRtcMessage(const WebRtcMessage &);
+ WebRtcMessage &operator=(const WebRtcMessage &);
+ static bool FromString(const std::string &json, WebRtcMessage *message);
+ std::string ToString() const;
+ IceServerList ice_server_list;
+ std::string type;
+ std::string jsep;
+};
+
+enum MessageResult {
+ ResultNone,
+ ResultDecline,
+ ResultBusy,
+ ResultBadCredentials,
+ ResultNotExist,
+ ResultPickupOtherDevice,
+};
+
+/*
+{
+   "type":"消息类型",
+   "encode":true,
+   "data":"",
+   "ack":true,
+   "result":0
+}
+ */
+class CommonMessage {
+public:
+ CommonMessage();
+ virtual ~CommonMessage();
+ CommonMessage(const CommonMessage &);
+ CommonMessage &operator=(const CommonMessage &);
+ static bool FromString(const std::string &json, CommonMessage *message);
+
+ std::string ToString() const;
+ void SetData(const std::string &payload, bool need_encode = false);
+ const std::string &GetData() const;
+
+ std::string type;
+ bool ack;
+ int result;
+private:
+ bool encode;
+ std::string data;
+};
+}
+
+#endif //WEBRTC_WEBRTC_MESSAGE_H_
+
+///////////////////////////////////////////////
+//这里是具体实现
+#include "webrtc/webrtc_message.h"
+#include "base/values.h"
+#include "base/json/json_reader.h"
+#include "base/json/json_writer.h"
+#include "base/base64.h"
+#include "base/time/time_to_iso8601.h"
+#include "base/strings/string_split.h"
+#include "base/strings/stringprintf.h"
+
+namespace webrtc {
+
+const char kTypeWebRtc[] = "webrtc";
+const char kTypeMessage[] = "message";
+
+const char kSDPOffer[] = "SDP_OFFER";
+const char kSDPAnswer[] = "SDP_ANSWER";
+const char kICECandidate[] = "ICE_CANDIDATE";
+
+const char kTypeInvite[] = "invite";
+const char kTypePickup[] = "pickup";
+const char kTypeHangup[] = "hangup";
+const char kTypeUnlock[] = "unlock";
+const char kTypeElevator[] = "elevator";
+const char kTypeText[] = "text";
+
+IceServerList::IceServerList() = default;
+IceServerList::~IceServerList() = default;
+IceServerList::IceServerList(const IceServerList &) = default;
+IceServerList &IceServerList::operator=(const IceServerList &) = default;
+
+std::string IceServerList::ToString() const {
+  base::ListValue servers;
+  for (const auto &i : server_list) {
+    std::unique_ptr<base::DictionaryValue> ice(new base::DictionaryValue());
+    ice->SetString("userName", i.username);
+    ice->SetString("password", i.password);
+    std::unique_ptr<base::ListValue> urls(new base::ListValue());
+    for (const auto &j : i.urls) {
+      urls->AppendString(j);
+    }
+    ice->Set("urls", std::move(urls));
+    servers.Append(std::move(ice));
+  }
+  std::string json;
+  base::JSONWriter::Write(servers, &json);
+  return json;
+}
+
+void IceServerList::AddServer(const IceServer &server) {
+  server_list.push_back(server);
+}
+
+//static
+bool IceServerList::FromJson(const base::DictionaryValue *value, IceServerList *ice_server_list) {
+  const base::ListValue *root = nullptr;
+  if (!value->GetList("server", &root))
+    return false;
+
+  for (size_t i = 0; i < root->GetSize(); ++i) {
+    const base::DictionaryValue *item = nullptr;
+    if (!root->GetDictionary(i, &item) || !item)
+      continue;
+    IceServer server;
+    const base::ListValue *urls = nullptr;
+    if (item->GetList("urls", &urls) && urls) {
+      for (size_t j = 0; j < urls->GetSize(); ++j) {
+        std::string str;
+        urls->GetString(j, &str);
+        if (!str.empty()) {
+          server.urls.emplace_back(std::move(str));
+        }
+      }
+    }
+    item->GetString("userName", &server.username);
+    item->GetString("password", &server.password);
+    ice_server_list->AddServer(server);
+  }
+  return true;
+}
+
+void IceServerList::ToJson(base::DictionaryValue *root) const {
+  std::unique_ptr<base::ListValue> servers(new base::ListValue());
+  for (const auto &i : server_list) {
+    std::unique_ptr<base::DictionaryValue> ice(new base::DictionaryValue());
+    ice->SetString("userName", i.username);
+    ice->SetString("password", i.password);
+    std::unique_ptr<base::ListValue> urls(new base::ListValue());
+    for (const auto &j : i.urls) {
+      urls->AppendString(j);
+    }
+    ice->Set("urls", std::move(urls));
+    servers->Append(std::move(ice));
+  }
+  root->Set("server", std::move(servers));
+}
+
+UserAgent::UserAgent() = default;
+UserAgent::~UserAgent() = default;
+UserAgent::UserAgent(const UserAgent &) = default;
+UserAgent &UserAgent::operator=(const UserAgent &) = default;
+
+//static
+bool UserAgent::FromString(const std::string &str, UserAgent *user_agent) {
+  std::vector<std::string> v = base::SplitString(str, ";", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
+  if (v.size() < 2)
+    return false;
+
+  auto platform = base::SplitString(v[0], "/", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
+  if (platform.size() < 2)
+    return false;
+  user_agent->platform_version = {platform[0], platform[1]};
+
+  auto device = base::SplitString(v[1], "/", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
+  if (device.size() < 2)
+    return false;
+  user_agent->device_version = {device[0], device[1]};
+  return true;
+}
+
+std::string UserAgent::ToString() const {
+  return base::StringPrintf("%s/%s;%s/%s", platform_version.first.c_str(),
+                            platform_version.second.c_str(),
+                            device_version.first.c_str(),
+                            device_version.second.c_str());
+}
+
+SingalMessage::SingalMessage()
+    : status_code(0),
+      timestamp(base::Time::Now()) {}
+SingalMessage::~SingalMessage() = default;
+SingalMessage::SingalMessage(const SingalMessage &) = default;
+SingalMessage &SingalMessage::operator=(const SingalMessage &) = default;
+
+bool SingalMessage::FromByteArray(const uint8_t *data, size_t len, SingalMessage *message) {
+  std::string json(data, data + len);
+  return FromString(json, message);
+}
+
+bool SingalMessage::FromString(const std::string &json, SingalMessage *message) {
+  auto value = base::JSONReader::ReadDeprecated(json);
+  if (!value) return false;
+  const base::DictionaryValue *root = nullptr;
+  if (!value->GetAsDictionary(&root) || !root)
+    return false;
+  root->GetString("from", &message->from);
+  root->GetString("to", &message->to);
+  root->GetString("type", &message->type);
+  std::string str;
+  if (root->GetString("userAgent", &str)) {
+    UserAgent::FromString(str, &message->user_agent);
+  }
+  root->GetString("sessionId", &message->sessiond_id);
+  if (root->GetString("payload", &str)) {
+    base::Base64Decode(str, &message->payload);
+  }
+  if (root->GetString("timestamp", &str)) {
+    if (!base::Time::FromUTCString(str.c_str(), &message->timestamp)) {
+      LOG(ERROR) << "parse timestamp failed:" << str;
+    }
+  }
+  const base::DictionaryValue *response = nullptr;
+  if (root->GetDictionary("statusResponse", &response)) {
+    response->GetInteger("statusCode", &message->status_code);
+    response->GetString("description", &message->status_description);
+  }
+  return true;
+}
+
+std::string SingalMessage::ToString() const {
+  base::DictionaryValue root;
+  root.SetString("from", from);
+  root.SetString("to", to);
+  root.SetString("type", type);
+  root.SetString("userAgent", user_agent.ToString());
+  root.SetString("sessionId", sessiond_id);
+  std::string str;
+  if (!payload.empty()) {
+    base::Base64Encode(payload, &str);
+    root.SetString("payload", str);
+  }
+  root.SetString("timestamp", base::TimeToISO8601(timestamp));
+  std::string json;
+  base::JSONWriter::Write(root, &json);
+  return json;
+}
+
+WebRtcMessage::WebRtcMessage() = default;
+WebRtcMessage::~WebRtcMessage() = default;
+WebRtcMessage::WebRtcMessage(const WebRtcMessage &) = default;
+WebRtcMessage &WebRtcMessage::operator=(const WebRtcMessage &) = default;
+
+bool WebRtcMessage::FromString(const std::string &json, WebRtcMessage *message) {
+  auto value = base::JSONReader::ReadDeprecated(json);
+  if (!value) return false;
+  const base::DictionaryValue *root = nullptr;
+  if (!value->GetAsDictionary(&root) || !root)
+    return false;
+  root->GetString("type", &message->type);
+
+  IceServerList::FromJson(root, &message->ice_server_list);
+  if (root->GetString("jsep", &message->jsep)) {
+    base::Base64Decode(message->jsep, &message->jsep);
+  }
+  return true;
+}
+
+std::string WebRtcMessage::ToString() const {
+  base::DictionaryValue root;
+  root.SetString("type", type);
+  if (!jsep.empty()) {
+    std::string str;
+    base::Base64Encode(jsep, &str);
+    root.SetString("jsep", str);
+  }
+  if (!ice_server_list.server_list.empty()) {
+    ice_server_list.ToJson(&root);
+  }
+  std::string json;
+  base::JSONWriter::Write(root, &json);
+  return json;
+}
+
+CommonMessage::CommonMessage()
+    : encode(false),
+      ack(false),
+      result(ResultNone) {}
+CommonMessage::~CommonMessage() = default;
+CommonMessage::CommonMessage(const CommonMessage &) = default;
+CommonMessage &CommonMessage::operator=(const CommonMessage &) = default;
+
+//static
+bool CommonMessage::FromString(const std::string &json, CommonMessage *message) {
+  auto value = base::JSONReader::ReadDeprecated(json);
+  if (!value) return false;
+  const base::DictionaryValue *root = nullptr;
+  if (!value->GetAsDictionary(&root) || !root)
+    return false;
+  root->GetString("type", &message->type);
+  root->GetBoolean("encode", &message->encode);
+  root->GetString("data", &message->data);
+  if (message->encode) {
+    base::Base64Decode(message->data, &message->data);
+  }
+  root->GetBoolean("ack", &message->ack);
+  root->GetInteger("result", &message->result);
+  return true;
+}
+
+void CommonMessage::SetData(const std::string &payload, bool need_encode) {
+  data = payload;
+  encode = need_encode;
+}
+
+const std::string &CommonMessage::GetData() const {
+  return data;
+}
+
+std::string CommonMessage::ToString() const {
+  base::DictionaryValue root;
+  root.SetString("type", type);
+  if (!data.empty() && encode) {
+    std::string str;
+    base::Base64Encode(data, &str);
+    root.SetString("data", str);
+  } else {
+    root.SetString("data", data);
+  }
+  root.SetBoolean("ack", ack);
+  root.SetInteger("result", result);
+  std::string json;
+  base::JSONWriter::Write(root, &json);
+  return json;
+}
+}
+~~~
