@@ -1,0 +1,113 @@
+# 信令外层格式
+~~~
+{
+   "from":"1",
+   "to":"2",
+   "type":"webrtc",
+   "timestamp":"2023-05-17T05:52:01.123Z",
+   "userAgent":"platform/version;app/version",
+   "sessionId":"xxxxx",
+   "payload":"ssss",
+   "statusResponse":{
+      "statusCode":200,
+      "description":"peer offline"
+   }
+}
+
+from:消息源的用户id
+to:消息目标用户id
+type:分为 webrtc,message两种，不同的type对应不同的payload，解析的时候请注意
+timestamp: 消息发送时间,ISO8601 format
+userAgent: "android/version;room/version 或者 mobile/version 或者 outdoor/version", #这里的room/version，表示室内机，mobile/version表示移动端，outdoor/version表示室外机,后面的版本表示产品版本。
+sessionId:会话标识，需要的时候加上
+payload:经过base64编码的负载内容
+statusResponse:服务器返回的状态，不是对端返回的。而且只返回给发送端。
+statusCode：取值只包括200：表示消息转发成功，404：对方离线，400：json格式有误，比如to与from相同
+~~~
+# webrtc 的负载
+~~~
+{
+   "type":"SDP_OFFER",
+   "server":[
+      {
+         "userName":"",
+         "password":"",
+         "urls":[
+            "stun:stun.l.google.com:19302"
+         ]
+      }
+   ],
+   "jsep":"base64"
+}
+type:表示消息类型：SDP_OFFER：表示向对方提供offer，SDP_ANSWER：表示向对方提供offer，ICE_CANDIDATE：表示ice协商消息
+server：当type=SDP_OFFER 时需要提供给对方，本次所用的ICE服务器信息。其他类型不需要，可以不提供。
+jsep：经过base64编码的webrtc sdp或者ice详细信息。这个由webrtc生成，可以直接给webrtc。
+~~~
+
+# 消息负载,为实现门禁的状态交互，也可以用于文字聊天
+~~~
+{
+   "type":"消息类型",
+   "encode":true,
+   "data":"",
+   "ack":true,
+   "result":0
+}
+type: 包含如下定义：
+    ---invite：表示想要邀请对方对讲，需要回复
+    ---pickup：告诉对方，我方已经摘机，需要回复
+    ---hangup：挂断，需要回复
+    ---unlock：开锁，需要回复
+    ---elevator：梯控，召梯:"data":"1", 授权:"data":"2", 需要回复
+    ---text：文本消息，可以传递任意内容
+encode：表示data字段是否base64编码，也用于发送方指示data字段是否需要编码，有些短文本，可以不编码，如有复杂格式需要编码
+data：正文
+ack：是否是确认包，有些包需要对方确认
+result：命令执行结果，如下：
+ enum Result {
+ ResultNone, #没有错误
+ ResultDecline,#直接拒绝，呼叫过程将中止
+ ResultBusy, #对方忙碌，无法接收，呼叫过程将继续执行
+ ResultBadCredentials, #非法授权
+ ResultNotExist #session 不存在
+ ResultPickupOtherDevice, #在其他设备上接听，可以在 data中给出具体哪个设备接听
+};
+
+~~~
+
+
+
+
+# 协议传输
+~~~
+可以有两种方式：
+1.通过 websocket，这个需要服务器支持，服务器可以部署在社区里，或者云端，根据场景而定。  
+2.通过 http 点对点发送。双方均需要侦听在 18080 端口，发送消息直接往对方这个端口发送，从这个端口接收其他端的消息。
+  如果是别墅方案，这个端口通过ssdp协议约定，如果是普通方案，需要强制约定。 接口定义为： /api/webrtc
+一般来说，室内机和室外机两种方式同时支持（除非是不支持点对点连接的场景），其他端只需要支持websocket即可。
+~~~
+
+# websocket 协议头定制
+~~~
+X-Genius-ClientId: userid
+X-Genius-Key:xxxx
+X-Genius-Nonce=16位随机数
+X-Genius-Timestamp=2018-01-29T04:43:02.999Z
+X-Genius-Signature=, 将所有key（除了Signature,ClientId)按照字典序排序，最后在拼接成 key=value&key=value,算法： hexencode(HMAC-SHA256(message))
+
+key,secret需要通过其他途径获得
+
+~~~
+
+# 发起会话流程
+~~~
+1.发起方先方式  type:message, subtype:invite 
+2.接收方根据情况回复，ack=true,result：ResultNone 表示同意，其他则表示拒绝，同时表示原因。 
+3.在如下情况需要拒绝：
+  a) 当前会话已经接通
+  b) 已经接通了这个用户的会话，可能在多个通道收到同一个sessionid表示的请求。
+  c) 其他
+~~~
+
+# 特别注意
+我们不使用webrtc数据通道传输指令，因为有些指令并不依赖webrtc通话
