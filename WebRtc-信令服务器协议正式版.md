@@ -19,7 +19,7 @@ to:消息目标用户id
 type:分为 webrtc,message两种，不同的type对应不同的payload，解析的时候请注意
 timestamp: 消息发送时间,ISO8601 format
 userAgent: "android/version;room/version 或者 mobile/version 或者 outdoor/version", #这里的room/version，表示室内机，mobile/version表示移动端，outdoor/version表示室外机,后面的版本表示产品版本。
-sessionId:会话标识，需要的时候加上
+sessionId:会话标识，有时候这个标识很有用，可以标识一组信息的归属
 payload:经过base64编码的负载内容
 以下内容客户端不要设置，这个是服务器专有回复，而且只在发生转发错误得时候才会设置
 statusResponse:服务器返回的状态，不是对端返回的。而且只返回给发送端。
