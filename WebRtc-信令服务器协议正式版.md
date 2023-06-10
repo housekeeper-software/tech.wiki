@@ -10,7 +10,7 @@
    "payload":"ssss",
    "statusResponse":{
       "statusCode":404,
-      "description":"peer offline"
+      "description":"user not found"
    }
 }
 
