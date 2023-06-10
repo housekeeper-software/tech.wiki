@@ -9,7 +9,7 @@
    "sessionId":"xxxxx",
    "payload":"ssss",
    "statusResponse":{
-      "statusCode":200,
+      "statusCode":404,
       "description":"peer offline"
    }
 }
@@ -21,9 +21,9 @@ timestamp: 消息发送时间,ISO8601 format
 userAgent: "android/version;room/version 或者 mobile/version 或者 outdoor/version", #这里的room/version，表示室内机，mobile/version表示移动端，outdoor/version表示室外机,后面的版本表示产品版本。
 sessionId:会话标识，需要的时候加上
 payload:经过base64编码的负载内容
-以下内容客户端不要设置，这个是服务器专有回复。
+以下内容客户端不要设置，这个是服务器专有回复，而且只在发生转发错误得时候才会设置
 statusResponse:服务器返回的状态，不是对端返回的。而且只返回给发送端。
-statusCode：取值只包括200：表示消息转发成功，404：对方离线，400：json格式有误，比如to与from相同
+statusCode：404：对方离线，400：json格式有误，比如to与from相同
 ~~~
 # webrtc 的负载
 ~~~
@@ -244,7 +244,6 @@ public:
 };
 
 enum StatusCode {
- StatusOK = 200,
  StatusBadRequest = 400,
  StatusNotFound = 404,
 };
@@ -283,7 +282,7 @@ public:
  std::string sessiond_id;
  std::string payload; //webrtc payload,or message payload
 
- int status_code; //200:success, see StatusCode
+ int status_code; //see StatusCode
  std::string status_description;
 };
 
