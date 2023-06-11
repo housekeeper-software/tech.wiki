@@ -227,6 +227,10 @@ public:
  void ToJson(base::DictionaryValue *root) const;
  void AddServer(const IceServer &server);
 
+ bool empty() const {
+   return server_list.empty();
+ }
+
  std::vector<IceServer> server_list;
 };
 
@@ -258,20 +262,20 @@ enum StatusCode {
    "sessionId":"xxxxx",
    "payload":"ssss",
    "statusResponse":{
-      "statusCode":200,
-      "description":"peer offline"
+      "statusCode":404,
+      "description":"user not found"
    }
 }
  */
-class SingalMessage {
+class SignalingMessage {
 public:
- SingalMessage();
- virtual ~SingalMessage();
- SingalMessage(const SingalMessage &);
- SingalMessage &operator=(const SingalMessage &);
+ SignalingMessage();
+ virtual ~SignalingMessage();
+ SignalingMessage(const SignalingMessage &);
+ SignalingMessage &operator=(const SignalingMessage &);
 
- static bool FromString(const std::string &json, SingalMessage *message);
- static bool FromByteArray(const uint8_t *data, size_t len, SingalMessage *message);
+ static bool FromString(const std::string &json, SignalingMessage *message);
+ static bool FromByteArray(const uint8_t *data, size_t len, SignalingMessage *message);
  std::string ToString() const;
 
  std::string from; //sender userid
@@ -282,7 +286,7 @@ public:
  std::string sessiond_id;
  std::string payload; //webrtc payload,or message payload
 
- int status_code; //see StatusCode
+ int status_code; //200:success, see StatusCode
  std::string status_description;
 };
 
@@ -483,19 +487,19 @@ std::string UserAgent::ToString() const {
                             device_version.second.c_str());
 }
 
-SingalMessage::SingalMessage()
+SignalingMessage::SignalingMessage()
     : status_code(0),
       timestamp(base::Time::Now()) {}
-SingalMessage::~SingalMessage() = default;
-SingalMessage::SingalMessage(const SingalMessage &) = default;
-SingalMessage &SingalMessage::operator=(const SingalMessage &) = default;
+SignalingMessage::~SignalingMessage() = default;
+SignalingMessage::SignalingMessage(const SignalingMessage &) = default;
+SignalingMessage &SignalingMessage::operator=(const SignalingMessage &) = default;
 
-bool SingalMessage::FromByteArray(const uint8_t *data, size_t len, SingalMessage *message) {
+bool SignalingMessage::FromByteArray(const uint8_t *data, size_t len, SignalingMessage *message) {
   std::string json(data, data + len);
   return FromString(json, message);
 }
 
-bool SingalMessage::FromString(const std::string &json, SingalMessage *message) {
+bool SignalingMessage::FromString(const std::string &json, SignalingMessage *message) {
   auto value = base::JSONReader::ReadDeprecated(json);
   if (!value) return false;
   const base::DictionaryValue *root = nullptr;
@@ -525,7 +529,7 @@ bool SingalMessage::FromString(const std::string &json, SingalMessage *message) 
   return true;
 }
 
-std::string SingalMessage::ToString() const {
+std::string SignalingMessage::ToString() const {
   base::DictionaryValue root;
   root.SetString("from", from);
   root.SetString("to", to);
@@ -571,7 +575,7 @@ std::string WebRtcMessage::ToString() const {
     base::Base64Encode(jsep, &str);
     root.SetString("jsep", str);
   }
-  if (!ice_server_list.server_list.empty()) {
+  if (!ice_server_list.empty()) {
     ice_server_list.ToJson(&root);
   }
   std::string json;
