@@ -66,13 +66,15 @@ encode：表示data字段是否base64编码，也用于发送方指示data字段
 data：正文
 ack：是否是确认包，有些包需要对方确认
 result：命令执行结果，如下：
- enum Result {
- ResultNone, #没有错误
- ResultDecline,#直接拒绝，呼叫过程将中止
- ResultBusy, #对方忙碌，无法接收，呼叫过程将继续执行
- ResultBadCredentials, #非法授权
- ResultNotExist #session 不存在
- ResultPickupOtherDevice, #在其他设备上接听，可以在 data中给出具体哪个设备接听
+enum MessageResult {
+ ResultNone,
+ ResultDecline, //for invite
+ ResultBusy,  //for invite
+ ResultTimeout, //for hangup，当室内机无人处理，超时挂断。此刻室外机将继续处于呼叫状态，等待其他的设备接听，如果是用户主动挂断
+                则室外机呼叫立即结束
+ ResultPickupOtherDevice, //for hangup
+ ResultBadCredentials, //for unlock,elevator
+ ResultSessionNotExist //for everything
 };
 
 ~~~
@@ -190,6 +192,7 @@ signal服务器预先配置一个认证服务器的接口地址。将使用 key 
 #include "base/macros.h"
 #include "base/time/time.h"
 #include "base/values.h"
+#include "base/optional.h"
 
 namespace webrtc {
 //https://github.com/housekeeper-software/tech/wiki/WebRtc-%E4%BF%A1%E4%BB%A4%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%8D%8F%E8%AE%AE%E6%AD%A3%E5%BC%8F%E7%89%88
@@ -208,6 +211,11 @@ extern const char kTypeHangup[];
 extern const char kTypeUnlock[];
 extern const char kTypeElevator[];
 extern const char kTypeText[];
+
+enum MessageRoute {
+ P2P_Route,
+ Server_Route
+};
 
 struct IceServer {
  std::string username;
@@ -247,6 +255,73 @@ public:
  std::pair<std::string, std::string> device_version;
 };
 
+/*
+{
+   "type":"SDP_OFFER",
+   "server":[
+      {
+         "userName":"",
+         "password":"",
+         "urls":[
+            "stun:stun.l.google.com:19302"
+         ]
+      }
+   ],
+   "jsep":"base64"
+}
+ */
+class WebRtcMessage {
+public:
+ WebRtcMessage();
+ virtual ~WebRtcMessage();
+ WebRtcMessage(const WebRtcMessage &);
+ WebRtcMessage &operator=(const WebRtcMessage &);
+ static bool FromString(const std::string &json, WebRtcMessage *message);
+ std::string ToString() const;
+ IceServerList ice_server_list;
+ std::string type;
+ std::string jsep;
+};
+
+enum MessageResult {
+ ResultNone,
+ ResultDecline, //for invite
+ ResultBusy,  //for invite
+ ResultTimeout, //for hangup
+ ResultPickupOtherDevice, //for hangup
+ ResultBadCredentials, //for unlock,elevator
+ ResultSessionNotExist //for everything
+};
+
+/*
+{
+   "type":"消息类型",
+   "encode":true,
+   "data":"",
+   "ack":true,
+   "result":0
+}
+ */
+class CommonMessage {
+public:
+ CommonMessage();
+ virtual ~CommonMessage();
+ CommonMessage(const CommonMessage &);
+ CommonMessage &operator=(const CommonMessage &);
+ static bool FromString(const std::string &json, CommonMessage *message);
+
+ std::string ToString() const;
+ void SetData(const std::string &payload, bool need_encode = false);
+ const std::string &GetData() const;
+
+ std::string type;
+ bool ack;
+ int result;
+private:
+ bool encode;
+ std::string data;
+};
+
 enum StatusCode {
  StatusBadRequest = 400,
  StatusNotFound = 404,
@@ -284,77 +359,14 @@ public:
  base::Time timestamp;
  UserAgent user_agent;
  std::string sessiond_id;
- std::string payload; //webrtc payload,or message payload
 
- int status_code; //200:success, see StatusCode
- std::string status_description;
+ base::Optional<WebRtcMessage> webrtc_message;
+ base::Optional<CommonMessage> common_message;
+
+ base::Optional<int> status_code; //see StatusCode
+ base::Optional<std::string> status_description;
 };
 
-/*
-{
-   "type":"SDP_OFFER",
-   "server":[
-      {
-         "userName":"",
-         "password":"",
-         "urls":[
-            "stun:stun.l.google.com:19302"
-         ]
-      }
-   ],
-   "jsep":"base64"
-}
- */
-class WebRtcMessage {
-public:
- WebRtcMessage();
- virtual ~WebRtcMessage();
- WebRtcMessage(const WebRtcMessage &);
- WebRtcMessage &operator=(const WebRtcMessage &);
- static bool FromString(const std::string &json, WebRtcMessage *message);
- std::string ToString() const;
- IceServerList ice_server_list;
- std::string type;
- std::string jsep;
-};
-
-enum MessageResult {
- ResultNone,
- ResultDecline,
- ResultBusy,
- ResultBadCredentials,
- ResultNotExist,
- ResultPickupOtherDevice,
-};
-
-/*
-{
-   "type":"消息类型",
-   "encode":true,
-   "data":"",
-   "ack":true,
-   "result":0
-}
- */
-class CommonMessage {
-public:
- CommonMessage();
- virtual ~CommonMessage();
- CommonMessage(const CommonMessage &);
- CommonMessage &operator=(const CommonMessage &);
- static bool FromString(const std::string &json, CommonMessage *message);
-
- std::string ToString() const;
- void SetData(const std::string &payload, bool need_encode = false);
- const std::string &GetData() const;
-
- std::string type;
- bool ack;
- int result;
-private:
- bool encode;
- std::string data;
-};
 }
 
 #endif //WEBRTC_WEBRTC_MESSAGE_H_
@@ -369,6 +381,7 @@ private:
 #include "base/time/time_to_iso8601.h"
 #include "base/strings/string_split.h"
 #include "base/strings/stringprintf.h"
+#include "base/strings/string_util.h"
 
 namespace webrtc {
 
@@ -487,66 +500,6 @@ std::string UserAgent::ToString() const {
                             device_version.second.c_str());
 }
 
-SignalingMessage::SignalingMessage()
-    : status_code(0),
-      timestamp(base::Time::Now()) {}
-SignalingMessage::~SignalingMessage() = default;
-SignalingMessage::SignalingMessage(const SignalingMessage &) = default;
-SignalingMessage &SignalingMessage::operator=(const SignalingMessage &) = default;
-
-bool SignalingMessage::FromByteArray(const uint8_t *data, size_t len, SignalingMessage *message) {
-  std::string json(data, data + len);
-  return FromString(json, message);
-}
-
-bool SignalingMessage::FromString(const std::string &json, SignalingMessage *message) {
-  auto value = base::JSONReader::ReadDeprecated(json);
-  if (!value) return false;
-  const base::DictionaryValue *root = nullptr;
-  if (!value->GetAsDictionary(&root) || !root)
-    return false;
-  root->GetString("from", &message->from);
-  root->GetString("to", &message->to);
-  root->GetString("type", &message->type);
-  std::string str;
-  if (root->GetString("userAgent", &str)) {
-    UserAgent::FromString(str, &message->user_agent);
-  }
-  root->GetString("sessionId", &message->sessiond_id);
-  if (root->GetString("payload", &str)) {
-    base::Base64Decode(str, &message->payload);
-  }
-  if (root->GetString("timestamp", &str)) {
-    if (!base::Time::FromUTCString(str.c_str(), &message->timestamp)) {
-      LOG(ERROR) << "parse timestamp failed:" << str;
-    }
-  }
-  const base::DictionaryValue *response = nullptr;
-  if (root->GetDictionary("statusResponse", &response)) {
-    response->GetInteger("statusCode", &message->status_code);
-    response->GetString("description", &message->status_description);
-  }
-  return true;
-}
-
-std::string SignalingMessage::ToString() const {
-  base::DictionaryValue root;
-  root.SetString("from", from);
-  root.SetString("to", to);
-  root.SetString("type", type);
-  root.SetString("userAgent", user_agent.ToString());
-  root.SetString("sessionId", sessiond_id);
-  std::string str;
-  if (!payload.empty()) {
-    base::Base64Encode(payload, &str);
-    root.SetString("payload", str);
-  }
-  root.SetString("timestamp", base::TimeToISO8601(timestamp));
-  std::string json;
-  base::JSONWriter::Write(root, &json);
-  return json;
-}
-
 WebRtcMessage::WebRtcMessage() = default;
 WebRtcMessage::~WebRtcMessage() = default;
 WebRtcMessage::WebRtcMessage(const WebRtcMessage &) = default;
@@ -634,5 +587,91 @@ std::string CommonMessage::ToString() const {
   base::JSONWriter::Write(root, &json);
   return json;
 }
+
+SignalingMessage::SignalingMessage()
+    : status_code(200),
+      timestamp(base::Time::Now()) {}
+SignalingMessage::~SignalingMessage() = default;
+SignalingMessage::SignalingMessage(const SignalingMessage &) = default;
+SignalingMessage &SignalingMessage::operator=(const SignalingMessage &) = default;
+
+bool SignalingMessage::FromByteArray(const uint8_t *data, size_t len, SignalingMessage *message) {
+  std::string json(data, data + len);
+  return FromString(json, message);
+}
+
+bool SignalingMessage::FromString(const std::string &json, SignalingMessage *message) {
+  auto value = base::JSONReader::ReadDeprecated(json);
+  if (!value) return false;
+  const base::DictionaryValue *root = nullptr;
+  if (!value->GetAsDictionary(&root) || !root)
+    return false;
+  root->GetString("from", &message->from);
+  root->GetString("to", &message->to);
+  root->GetString("type", &message->type);
+  std::string str;
+  if (root->GetString("userAgent", &str)) {
+    UserAgent::FromString(str, &message->user_agent);
+  }
+  root->GetString("sessionId", &message->sessiond_id);
+  if (root->GetString("payload", &str)) {
+    base::Base64Decode(str, &str);
+    if (base::CompareCaseInsensitiveASCII(message->type, kTypeWebRtc) == 0) {
+      WebRtcMessage web_rtc_message;
+      if (WebRtcMessage::FromString(str, &web_rtc_message)) {
+        message->webrtc_message = base::make_optional<WebRtcMessage>(std::move(web_rtc_message));
+      }
+    } else if (base::CompareCaseInsensitiveASCII(message->type, kTypeMessage) == 0) {
+      CommonMessage common_message;
+      if (CommonMessage::FromString(str, &common_message)) {
+        message->common_message = base::make_optional<CommonMessage>(std::move(common_message));
+      }
+    }
+  }
+  if (root->GetString("timestamp", &str)) {
+    if (!base::Time::FromUTCString(str.c_str(), &message->timestamp)) {
+      LOG(ERROR) << "parse timestamp failed:" << str;
+    }
+  }
+  const base::DictionaryValue *response = nullptr;
+  if (root->GetDictionary("statusResponse", &response)) {
+    int v = 0;
+    if (response->GetInteger("statusCode", &v)) {
+      message->status_code = base::make_optional(v);
+    }
+    if (response->GetString("description", &str)) {
+      message->status_description = base::make_optional(str);
+    }
+  }
+  return true;
+}
+
+std::string SignalingMessage::ToString() const {
+  base::DictionaryValue root;
+  root.SetString("from", from);
+  root.SetString("to", to);
+  root.SetString("type", type);
+  root.SetString("userAgent", user_agent.ToString());
+  root.SetString("sessionId", sessiond_id);
+  std::string payload;
+  if (base::CompareCaseInsensitiveASCII(type, kTypeWebRtc) == 0) {
+    if (webrtc_message) {
+      payload = webrtc_message->ToString();
+    }
+  } else if (base::CompareCaseInsensitiveASCII(type, kTypeMessage) == 0) {
+    if (common_message) {
+      payload = common_message->ToString();
+    }
+  }
+  if (!payload.empty()) {
+    base::Base64Encode(payload, &payload);
+    root.SetString("payload", payload);
+  }
+  root.SetString("timestamp", base::TimeToISO8601(timestamp));
+  std::string json;
+  base::JSONWriter::Write(root, &json);
+  return json;
+}
+
 }
 ~~~
