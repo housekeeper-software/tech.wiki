@@ -68,7 +68,6 @@ ack：是否是确认包，有些包需要对方确认
 result：命令执行结果，如下：
 enum MessageResult {
  ResultNone,
- ResultDecline, //for invite
  ResultBusy,  //for invite
  ResultTimeout, //for hangup，当室内机无人处理，超时挂断。此刻室外机将继续处于呼叫状态，等待其他的设备接听，如果是用户主动挂断
                 则室外机呼叫立即结束
