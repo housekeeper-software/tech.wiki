@@ -74,7 +74,7 @@ enum MessageResult {
  ResultPickupOtherDevice, //for hangup
  ResultBadCredentials, //for unlock,elevator
  ResultSessionNotExist //for everything
- ResultDeviceError //启动webrtc 失败
+ ResultWebRtcError //启动webrtc 失败
 };
 
 ~~~
@@ -180,8 +180,6 @@ signal服务器预先配置一个认证服务器的接口地址。将使用 key 
 
 # 客户端信令解析和处理的参考代码
 ~~~
-//////////////////////
-//头文件定义
 #ifndef WEBRTC_WEBRTC_MESSAGE_H_
 #define WEBRTC_WEBRTC_MESSAGE_H_
 
@@ -212,9 +210,9 @@ extern const char kTypeUnlock[];
 extern const char kTypeElevator[];
 extern const char kTypeText[];
 
-enum MessageRoute {
- P2P_Route,
- Server_Route
+enum class MessageRoute : int {
+ kP2PRoute,
+ kServerRoute
 };
 
 struct IceServer {
@@ -230,6 +228,7 @@ public:
  IceServerList(const IceServerList &);
  IceServerList &operator=(const IceServerList &);
 
+ static bool FromString(const std::string &json, IceServerList *ice_server_list);
  static bool FromJson(const base::DictionaryValue *root, IceServerList *ice_server_list);
  std::string ToString() const;
  void ToJson(base::DictionaryValue *root) const;
@@ -242,6 +241,13 @@ public:
  std::vector<IceServer> server_list;
 };
 
+enum class DeviceType : int {
+ DeviceTypeUnknown,
+ DeviceTypeRoom,
+ DeviceTypeMobile,
+ DeviceTypeOutdoor
+};
+
 class UserAgent {
 public:
  UserAgent();
@@ -250,6 +256,7 @@ public:
  UserAgent &operator=(const UserAgent &);
  static bool FromString(const std::string &str, UserAgent *user_agent);
  std::string ToString() const;
+ DeviceType type() const;
 
  std::pair<std::string, std::string> platform_version;
  std::pair<std::string, std::string> device_version;
@@ -284,13 +291,13 @@ public:
 };
 
 enum MessageResult {
- ResultNone,
- ResultDecline, //for invite
- ResultBusy,  //for invite
- ResultTimeout, //for hangup
- ResultPickupOtherDevice, //for hangup
- ResultBadCredentials, //for unlock,elevator
- ResultSessionNotExist //for everything
+ kResultNone,
+ kResultBusy,  //for invite
+ kResultTimeout, //for hangup
+ kResultPickupOtherDevice, //for hangup
+ kResultBadCredentials, //for unlock,elevator
+ kResultSessionNotExist, //for everything
+ kResultWebRtcError, //start webrtc failed
 };
 
 /*
@@ -325,6 +332,7 @@ private:
 enum StatusCode {
  StatusBadRequest = 400,
  StatusNotFound = 404,
+ StatusServiceUnavailable = 503,
 };
 
 /*
@@ -342,6 +350,7 @@ enum StatusCode {
    }
 }
  */
+
 class SignalingMessage {
 public:
  SignalingMessage();
@@ -352,6 +361,9 @@ public:
  static bool FromString(const std::string &json, SignalingMessage *message);
  static bool FromByteArray(const uint8_t *data, size_t len, SignalingMessage *message);
  std::string ToString() const;
+ std::string PeerId() const;
+ bool IsAccepted() const;
+ bool OK() const;
 
  std::string from; //sender userid
  std::string to; //target userid
@@ -365,6 +377,24 @@ public:
 
  base::Optional<int> status_code; //see StatusCode
  base::Optional<std::string> status_description;
+};
+
+class SignalingMessageBuilder {
+public:
+ explicit SignalingMessageBuilder(const std::string &local_userid,
+                                  const UserAgent &user_agent);
+ virtual ~SignalingMessageBuilder();
+ SignalingMessage BuildCommonMessage(const std::string &to,
+                                     const std::string &session_id,
+                                     const CommonMessage &message) const;
+ SignalingMessage BuildWebRtcMessage(const std::string &to,
+                                     const std::string &session_id,
+                                     const WebRtcMessage &message) const;
+
+ const std::string local_userid_;
+ const UserAgent user_agent_;
+private:
+ DISALLOW_COPY_AND_ASSIGN(SignalingMessageBuilder);
 };
 
 }
@@ -424,6 +454,15 @@ std::string IceServerList::ToString() const {
 
 void IceServerList::AddServer(const IceServer &server) {
   server_list.push_back(server);
+}
+
+bool IceServerList::FromString(const std::string &json, IceServerList *ice_server_list) {
+  auto value = base::JSONReader::ReadDeprecated(json);
+  if (!value) return false;
+  const base::DictionaryValue *root = nullptr;
+  if (!value->GetAsDictionary(&root) || !root)
+    return false;
+  return FromJson(root, ice_server_list);
 }
 
 //static
@@ -500,6 +539,19 @@ std::string UserAgent::ToString() const {
                             device_version.second.c_str());
 }
 
+DeviceType UserAgent::type() const {
+  if (base::CompareCaseInsensitiveASCII(platform_version.first, "room") == 0) {
+    return DeviceType::DeviceTypeRoom;
+  }
+  if (base::CompareCaseInsensitiveASCII(platform_version.first, "mobile") == 0) {
+    return DeviceType::DeviceTypeMobile;
+  }
+  if (base::CompareCaseInsensitiveASCII(platform_version.first, "outdoor") == 0) {
+    return DeviceType::DeviceTypeOutdoor;
+  }
+  return DeviceType::DeviceTypeUnknown;
+}
+
 WebRtcMessage::WebRtcMessage() = default;
 WebRtcMessage::~WebRtcMessage() = default;
 WebRtcMessage::WebRtcMessage(const WebRtcMessage &) = default;
@@ -539,7 +591,7 @@ std::string WebRtcMessage::ToString() const {
 CommonMessage::CommonMessage()
     : encode(false),
       ack(false),
-      result(ResultNone) {}
+      result(kResultNone) {}
 CommonMessage::~CommonMessage() = default;
 CommonMessage::CommonMessage(const CommonMessage &) = default;
 CommonMessage &CommonMessage::operator=(const CommonMessage &) = default;
@@ -589,8 +641,7 @@ std::string CommonMessage::ToString() const {
 }
 
 SignalingMessage::SignalingMessage()
-    : status_code(200),
-      timestamp(base::Time::Now()) {}
+    : timestamp(base::Time::Now()) {}
 SignalingMessage::~SignalingMessage() = default;
 SignalingMessage::SignalingMessage(const SignalingMessage &) = default;
 SignalingMessage &SignalingMessage::operator=(const SignalingMessage &) = default;
@@ -614,8 +665,10 @@ bool SignalingMessage::FromString(const std::string &json, SignalingMessage *mes
     UserAgent::FromString(str, &message->user_agent);
   }
   root->GetString("sessionId", &message->sessiond_id);
+
   if (root->GetString("payload", &str)) {
     base::Base64Decode(str, &str);
+
     if (base::CompareCaseInsensitiveASCII(message->type, kTypeWebRtc) == 0) {
       WebRtcMessage web_rtc_message;
       if (WebRtcMessage::FromString(str, &web_rtc_message)) {
@@ -671,6 +724,54 @@ std::string SignalingMessage::ToString() const {
   std::string json;
   base::JSONWriter::Write(root, &json);
   return json;
+}
+
+std::string SignalingMessage::PeerId() const {
+  if (status_code) return to;
+  return from;
+}
+
+bool SignalingMessage::IsAccepted() const {
+  return common_message &&
+      base::CompareCaseInsensitiveASCII(common_message->type, kTypeInvite) == 0 &&
+      common_message->ack &&
+      common_message->result == kResultNone;
+}
+
+bool SignalingMessage::OK() const {
+  return !status_code;
+}
+
+SignalingMessageBuilder::SignalingMessageBuilder(const std::string &local_userid,
+                                                 const UserAgent &user_agent)
+    : local_userid_(local_userid),
+      user_agent_(user_agent) {}
+SignalingMessageBuilder::~SignalingMessageBuilder() = default;
+
+SignalingMessage SignalingMessageBuilder::BuildCommonMessage(const std::string &to,
+                                                             const std::string &session_id,
+                                                             const CommonMessage &message) const {
+  SignalingMessage signaling_message;
+  signaling_message.type = kTypeMessage;
+  signaling_message.user_agent = user_agent_;
+  signaling_message.sessiond_id = session_id;
+  signaling_message.from = local_userid_;
+  signaling_message.to = to;
+  signaling_message.common_message = base::make_optional<CommonMessage>(message);
+  return signaling_message;
+}
+
+SignalingMessage SignalingMessageBuilder::BuildWebRtcMessage(const std::string &to,
+                                                             const std::string &session_id,
+                                                             const WebRtcMessage &message) const {
+  SignalingMessage signaling_message;
+  signaling_message.type = kTypeWebRtc;
+  signaling_message.user_agent = user_agent_;
+  signaling_message.sessiond_id = session_id;
+  signaling_message.from = local_userid_;
+  signaling_message.to = to;
+  signaling_message.webrtc_message = base::make_optional<WebRtcMessage>(message);
+  return signaling_message;
 }
 
 }
