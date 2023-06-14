@@ -74,6 +74,7 @@ enum MessageResult {
  ResultPickupOtherDevice, //for hangup
  ResultBadCredentials, //for unlock,elevator
  ResultSessionNotExist //for everything
+ ResultDeviceError //启动webrtc 失败
 };
 
 ~~~
