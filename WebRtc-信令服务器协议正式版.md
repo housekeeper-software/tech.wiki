@@ -31,8 +31,8 @@ statusCode：404：对方离线，400：json格式有误，比如to与from相同
    "type":"SDP_OFFER",
    "server":[
       {
-         "userName":"",
-         "password":"",
+         "username":"",
+         "credential":"",
          "urls":[
             "stun:stun.l.google.com:19302"  #这个是google免费的stun服务器，这里没有配置turn服务器，因为后期再部署。
          ]
@@ -42,6 +42,7 @@ statusCode：404：对方离线，400：json格式有误，比如to与from相同
 }
 type:表示消息类型：SDP_OFFER：表示向对方提供offer，SDP_ANSWER：表示向对方提供answer，ICE_CANDIDATE：表示ice协商消息
 server：当type=SDP_OFFER 时需要提供给对方，本次所用的ICE服务器信息。其他类型不需要，可以不提供。
+    参考： https://developer.mozilla.org/en-US/docs/Web/API/RTCIceServer/urls
 jsep：经过base64编码的webrtc sdp或者ice详细信息。这个由webrtc生成，可以直接给webrtc。这里经由base64编码，是因为上层一般不会关心里面具体的内容，直接传给
 webrtc即可。
 ~~~
