@@ -74,7 +74,7 @@ enum MessageResult {
                 则室外机呼叫立即结束
  ResultkAnsweredOnOtherDevice, //for hangup
  ResultBadCredentials, //for unlock,elevator
- ResultSessionNotExist //for everything
+ ResultSessionNotMatch //for everything
  ResultWebRtcError //启动webrtc 失败，for invite
 };
 
