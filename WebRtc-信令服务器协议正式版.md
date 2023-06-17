@@ -72,7 +72,7 @@ enum MessageResult {
  ResultBusy,  //for invite
  ResultTimeout, //for hangup，当室内机无人处理，超时挂断。此刻室外机将继续处于呼叫状态，等待其他的设备接听，如果是用户主动挂断
                 则室外机呼叫立即结束
- ResultPickupOtherDevice, //for hangup
+ ResultkAnsweredOnOtherDevice, //for hangup
  ResultBadCredentials, //for unlock,elevator
  ResultSessionNotExist //for everything
  ResultWebRtcError //启动webrtc 失败，for invite
