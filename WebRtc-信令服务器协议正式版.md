@@ -68,11 +68,9 @@ data：正文
 ack：是否是确认包，有些包需要对方确认
 result：命令执行结果，如下：
 enum MessageResult {
- ResultNone,
+ ResultOK,
  ResultBusy,  //for invite
- ResultTimeout, //for hangup，当室内机无人处理，超时挂断。此刻室外机将继续处于呼叫状态，等待其他的设备接听，如果是用户主动挂断
-                则室外机呼叫立即结束
- ResultAbort, //for hangup，表明是用户主动挂断（不管有没有接听），则室外机将中止所有的呼叫
+ ResultAbort, //for hangup，表明是用户主动挂断（不管有没有接听），则室外机将中止所有的呼叫，如果是超时自动挂断，则ResultOK，呼叫还将继续
  ResultkAnsweredOnOtherDevice, //for hangup
  ResultBadCredentials, //如果sessionId不匹配，或者权限不足，都会返回这个错误
  ResultWebRtcError //启动webrtc 失败
