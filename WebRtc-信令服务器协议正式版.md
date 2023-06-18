@@ -58,7 +58,7 @@ webrtc即可。
 }
 type: 包含如下定义：
     ---invite：表示想要邀请对方对讲，需要回复
-    ---pickup：告诉对方，我方已经摘机，不用回复，但是，如果摘机失败，需要用hangup通知，result给定原因
+    ---pickup：告诉对方，我方已经摘机，不用回复
     ---hangup：挂断，无需回复
     ---unlock：开锁，需要回复
     ---elevator：梯控，召梯:"data":"1", 授权:"data":"2", 需要回复
@@ -77,7 +77,7 @@ enum MessageResult {
  ResultSessionNotMatch //for everything
  ResultWebRtcError //启动webrtc 失败，for invite
 };
-
+通讯双方，一旦发现错误，需要给对方发送hangup，并给出合理的MessageResult
 ~~~
 
 
