@@ -340,9 +340,6 @@ public:
  CommonMessage(const CommonMessage &);
  CommonMessage &operator=(const CommonMessage &);
 
- CommonMessage Response(const char *message_type, int res, bool clear_data = true) const;
- CommonMessage Response(int res, bool clear_data = true) const;
- CommonMessage ResponseOK() const;
  std::string ToString() const;
  bool IsIntercomMessage() const;
 
@@ -655,31 +652,6 @@ bool CommonMessage::FromString(const std::string &json, CommonMessage *message) 
     base::Base64Decode(message->data, &message->data);
   }
   return true;
-}
-
-CommonMessage CommonMessage::Response(const char *message_type, int res, bool clear_data) const {
-  CommonMessage message = *this;
-  message.type = message_type;
-  if (clear_data) {
-    message.data.clear();
-  }
-  message.ack = true;
-  message.result = res;
-  return message;
-}
-
-CommonMessage CommonMessage::Response(int res, bool clear_data) const {
-  CommonMessage message = *this;
-  if (clear_data) {
-    message.data.clear();
-  }
-  message.ack = true;
-  message.result = res;
-  return message;
-}
-
-CommonMessage CommonMessage::ResponseOK() const {
-  return Response(kResultOK);
 }
 
 std::string CommonMessage::ToString() const {
