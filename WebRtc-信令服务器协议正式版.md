@@ -73,9 +73,8 @@ enum MessageResult {
  ResultTimeout, //for hangup，当室内机无人处理，超时挂断。此刻室外机将继续处于呼叫状态，等待其他的设备接听，如果是用户主动挂断
                 则室外机呼叫立即结束
  ResultkAnsweredOnOtherDevice, //for hangup
- ResultBadCredentials, //for unlock,elevator
- ResultSessionNotMatch //for everything
- ResultWebRtcError //启动webrtc 失败，for invite
+ ResultBadCredentials, //如果sessionId不匹配，或者权限不足，都会返回这个错误
+ ResultWebRtcError //启动webrtc 失败
 };
 通讯双方，一旦发现错误，需要给对方发送hangup，并给出合理的MessageResult
 ~~~
