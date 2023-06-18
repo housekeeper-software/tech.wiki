@@ -237,26 +237,24 @@ enum class MessageRoute : int {
 
 struct IceServer {
  std::string username;
- std::string password;
+ std::string credential;
  std::vector<std::string> urls;
 };
 
 class IceServerList {
 public:
  IceServerList();
- virtual ~IceServerList();
+ ~IceServerList();
  IceServerList(const IceServerList &);
  IceServerList &operator=(const IceServerList &);
 
  static bool FromString(const std::string &json, IceServerList *ice_server_list);
  static bool FromJson(const base::DictionaryValue *root, IceServerList *ice_server_list);
+
  std::string ToString() const;
  void ToJson(base::DictionaryValue *root) const;
  void AddServer(const IceServer &server);
-
- bool empty() const {
-   return server_list.empty();
- }
+ bool empty() const { return server_list.empty(); }
 
  std::vector<IceServer> server_list;
 };
@@ -271,12 +269,14 @@ enum class DeviceType : int {
 class UserAgent {
 public:
  UserAgent();
- virtual ~UserAgent();
+ ~UserAgent();
  UserAgent(const UserAgent &);
  UserAgent &operator=(const UserAgent &);
- static bool FromString(const std::string &str, UserAgent *user_agent);
+
  std::string ToString() const;
  DeviceType type() const;
+
+ static bool FromString(const std::string &str, UserAgent *user_agent);
 
  std::pair<std::string, std::string> platform_version;
  std::pair<std::string, std::string> device_version;
@@ -300,23 +300,24 @@ public:
 class WebRtcMessage {
 public:
  WebRtcMessage();
- virtual ~WebRtcMessage();
- WebRtcMessage(const WebRtcMessage &);
- WebRtcMessage &operator=(const WebRtcMessage &);
- static bool FromString(const std::string &json, WebRtcMessage *message);
+ ~WebRtcMessage();
+ WebRtcMessage(const WebRtcMessage &other);
+ WebRtcMessage &operator=(const WebRtcMessage &other);
  std::string ToString() const;
- IceServerList ice_server_list;
+
+ static bool FromString(const std::string &json, WebRtcMessage *message);
+
  std::string type;
  std::string jsep;
+ IceServerList ice_server_list;
 };
 
 enum MessageResult {
- kResultNone,
+ kResultOK,
  kResultBusy,  //for invite
- kResultTimeout, //for hangup
- kResultPickupOtherDevice, //for hangup
- kResultBadCredentials, //for unlock,elevator
- kResultSessionNotExist, //for everything
+ kResultAbort,//for hangup
+ kResultAnsweredOnOtherDevice, //for hangup
+ kResultBadCredentials,//for session not match,or other
  kResultWebRtcError, //start webrtc failed
 };
 
@@ -329,24 +330,30 @@ enum MessageResult {
    "result":0
 }
  */
+
 class CommonMessage {
 public:
  CommonMessage();
- virtual ~CommonMessage();
+ ~CommonMessage();
+ explicit CommonMessage(const std::string &type, bool ack, int result,
+                        const std::string &data = {}, bool encode = false);
  CommonMessage(const CommonMessage &);
  CommonMessage &operator=(const CommonMessage &);
- static bool FromString(const std::string &json, CommonMessage *message);
 
+ CommonMessage Response(const char *message_type, int res, bool clear_data = true) const;
+ CommonMessage Response(int res, bool clear_data = true) const;
+ CommonMessage ResponseOK() const;
  std::string ToString() const;
- void SetData(const std::string &payload, bool need_encode = false);
- const std::string &GetData() const;
+ bool IsIntercomMessage() const;
+
+ static bool FromString(const std::string &json, CommonMessage *message);
 
  std::string type;
  bool ack;
  int result;
+ std::string data;
 private:
  bool encode;
- std::string data;
 };
 
 enum StatusCode {
@@ -374,7 +381,7 @@ enum StatusCode {
 class SignalingMessage {
 public:
  SignalingMessage();
- virtual ~SignalingMessage();
+ ~SignalingMessage();
  SignalingMessage(const SignalingMessage &);
  SignalingMessage &operator=(const SignalingMessage &);
 
@@ -384,6 +391,8 @@ public:
  std::string PeerId() const;
  bool IsAccepted() const;
  bool OK() const;
+ bool IsWebRtcMessage() const;
+ bool IsSessionMatch(const std::string &session_id) const;
 
  std::string from; //sender userid
  std::string to; //target userid
@@ -407,6 +416,13 @@ public:
  SignalingMessage BuildCommonMessage(const std::string &to,
                                      const std::string &session_id,
                                      const CommonMessage &message) const;
+ SignalingMessage BuildCommonMessage(const std::string &to,
+                                     const std::string &session_id,
+                                     const char *type,
+                                     bool ack = false,
+                                     int result = kResultOK,
+                                     const std::string &data = {},
+                                     bool encode = false) const;
  SignalingMessage BuildWebRtcMessage(const std::string &to,
                                      const std::string &session_id,
                                      const WebRtcMessage &message) const;
@@ -420,7 +436,6 @@ private:
 }
 
 #endif //WEBRTC_WEBRTC_MESSAGE_H_
-
 ///////////////////////////////////////////////
 //这里是具体实现
 #include "webrtc/webrtc_message.h"
@@ -458,8 +473,8 @@ std::string IceServerList::ToString() const {
   base::ListValue servers;
   for (const auto &i : server_list) {
     std::unique_ptr<base::DictionaryValue> ice(new base::DictionaryValue());
-    ice->SetString("userName", i.username);
-    ice->SetString("password", i.password);
+    ice->SetString("username", i.username);
+    ice->SetString("credential", i.credential);
     std::unique_ptr<base::ListValue> urls(new base::ListValue());
     for (const auto &j : i.urls) {
       urls->AppendString(j);
@@ -506,8 +521,8 @@ bool IceServerList::FromJson(const base::DictionaryValue *value, IceServerList *
         }
       }
     }
-    item->GetString("userName", &server.username);
-    item->GetString("password", &server.password);
+    item->GetString("username", &server.username);
+    item->GetString("credential", &server.credential);
     ice_server_list->AddServer(server);
   }
   return true;
@@ -517,8 +532,8 @@ void IceServerList::ToJson(base::DictionaryValue *root) const {
   std::unique_ptr<base::ListValue> servers(new base::ListValue());
   for (const auto &i : server_list) {
     std::unique_ptr<base::DictionaryValue> ice(new base::DictionaryValue());
-    ice->SetString("userName", i.username);
-    ice->SetString("password", i.password);
+    ice->SetString("username", i.username);
+    ice->SetString("credential", i.credential);
     std::unique_ptr<base::ListValue> urls(new base::ListValue());
     for (const auto &j : i.urls) {
       urls->AppendString(j);
@@ -574,8 +589,8 @@ DeviceType UserAgent::type() const {
 
 WebRtcMessage::WebRtcMessage() = default;
 WebRtcMessage::~WebRtcMessage() = default;
-WebRtcMessage::WebRtcMessage(const WebRtcMessage &) = default;
-WebRtcMessage &WebRtcMessage::operator=(const WebRtcMessage &) = default;
+WebRtcMessage::WebRtcMessage(const WebRtcMessage &other) = default;
+WebRtcMessage &WebRtcMessage::operator=(const WebRtcMessage &other) = default;
 
 bool WebRtcMessage::FromString(const std::string &json, WebRtcMessage *message) {
   auto value = base::JSONReader::ReadDeprecated(json);
@@ -609,12 +624,20 @@ std::string WebRtcMessage::ToString() const {
 }
 
 CommonMessage::CommonMessage()
-    : encode(false),
-      ack(false),
-      result(kResultNone) {}
+    : ack(false),
+      result(kResultOK),
+      encode(false) {}
 CommonMessage::~CommonMessage() = default;
 CommonMessage::CommonMessage(const CommonMessage &) = default;
 CommonMessage &CommonMessage::operator=(const CommonMessage &) = default;
+
+CommonMessage::CommonMessage(const std::string &type, bool ack, int result,
+                             const std::string &data, bool encode)
+    : type(type),
+      ack(ack),
+      result(result),
+      data(data),
+      encode(encode) {}
 
 //static
 bool CommonMessage::FromString(const std::string &json, CommonMessage *message) {
@@ -624,40 +647,63 @@ bool CommonMessage::FromString(const std::string &json, CommonMessage *message) 
   if (!value->GetAsDictionary(&root) || !root)
     return false;
   root->GetString("type", &message->type);
-  root->GetBoolean("encode", &message->encode);
-  root->GetString("data", &message->data);
-  if (message->encode) {
-    base::Base64Decode(message->data, &message->data);
-  }
   root->GetBoolean("ack", &message->ack);
   root->GetInteger("result", &message->result);
+  root->GetBoolean("encode", &message->encode);
+  root->GetString("data", &message->data);
+  if (message->encode && !message->data.empty()) {
+    base::Base64Decode(message->data, &message->data);
+  }
   return true;
 }
 
-void CommonMessage::SetData(const std::string &payload, bool need_encode) {
-  data = payload;
-  encode = need_encode;
+CommonMessage CommonMessage::Response(const char *message_type, int res, bool clear_data) const {
+  CommonMessage message = *this;
+  message.type = message_type;
+  if (clear_data) {
+    message.data.clear();
+  }
+  message.ack = true;
+  message.result = res;
+  return message;
 }
 
-const std::string &CommonMessage::GetData() const {
-  return data;
+CommonMessage CommonMessage::Response(int res, bool clear_data) const {
+  CommonMessage message = *this;
+  if (clear_data) {
+    message.data.clear();
+  }
+  message.ack = true;
+  message.result = res;
+  return message;
+}
+
+CommonMessage CommonMessage::ResponseOK() const {
+  return Response(kResultOK);
 }
 
 std::string CommonMessage::ToString() const {
   base::DictionaryValue root;
   root.SetString("type", type);
-  if (!data.empty() && encode) {
+  root.SetBoolean("ack", ack);
+  root.SetInteger("result", result);
+  root.SetBoolean("encode", encode);
+  if (encode && !data.empty()) {
     std::string str;
     base::Base64Encode(data, &str);
     root.SetString("data", str);
   } else {
     root.SetString("data", data);
   }
-  root.SetBoolean("ack", ack);
-  root.SetInteger("result", result);
   std::string json;
   base::JSONWriter::Write(root, &json);
   return json;
+}
+
+bool CommonMessage::IsIntercomMessage() const {
+  return base::CompareCaseInsensitiveASCII(type, kTypeInvite) == 0 ||
+      base::CompareCaseInsensitiveASCII(type, kTypeHangup) == 0 ||
+      base::CompareCaseInsensitiveASCII(type, kTypePickup) == 0;
 }
 
 SignalingMessage::SignalingMessage()
@@ -755,11 +801,19 @@ bool SignalingMessage::IsAccepted() const {
   return common_message &&
       base::CompareCaseInsensitiveASCII(common_message->type, kTypeInvite) == 0 &&
       common_message->ack &&
-      common_message->result == kResultNone;
+      common_message->result == kResultOK;
 }
 
 bool SignalingMessage::OK() const {
   return !status_code;
+}
+
+bool SignalingMessage::IsWebRtcMessage() const {
+  return base::CompareCaseInsensitiveASCII(type, kTypeWebRtc) == 0;
+}
+
+bool SignalingMessage::IsSessionMatch(const std::string &session_id) const {
+  return this->sessiond_id == sessiond_id;
 }
 
 SignalingMessageBuilder::SignalingMessageBuilder(const std::string &local_userid,
@@ -768,9 +822,10 @@ SignalingMessageBuilder::SignalingMessageBuilder(const std::string &local_userid
       user_agent_(user_agent) {}
 SignalingMessageBuilder::~SignalingMessageBuilder() = default;
 
-SignalingMessage SignalingMessageBuilder::BuildCommonMessage(const std::string &to,
-                                                             const std::string &session_id,
-                                                             const CommonMessage &message) const {
+SignalingMessage
+SignalingMessageBuilder::BuildCommonMessage(const std::string &to,
+                                            const std::string &session_id,
+                                            const CommonMessage &message) const {
   SignalingMessage signaling_message;
   signaling_message.type = kTypeMessage;
   signaling_message.user_agent = user_agent_;
@@ -781,9 +836,22 @@ SignalingMessage SignalingMessageBuilder::BuildCommonMessage(const std::string &
   return signaling_message;
 }
 
-SignalingMessage SignalingMessageBuilder::BuildWebRtcMessage(const std::string &to,
-                                                             const std::string &session_id,
-                                                             const WebRtcMessage &message) const {
+SignalingMessage
+SignalingMessageBuilder::BuildCommonMessage(const std::string &to,
+                                            const std::string &session_id,
+                                            const char *type,
+                                            bool ack,
+                                            int result,
+                                            const std::string &data,
+                                            bool encode) const {
+  CommonMessage common_message(type, ack, result, data, encode);
+  return BuildCommonMessage(to, session_id, common_message);
+}
+
+SignalingMessage
+SignalingMessageBuilder::BuildWebRtcMessage(const std::string &to,
+                                            const std::string &session_id,
+                                            const WebRtcMessage &message) const {
   SignalingMessage signaling_message;
   signaling_message.type = kTypeWebRtc;
   signaling_message.user_agent = user_agent_;
