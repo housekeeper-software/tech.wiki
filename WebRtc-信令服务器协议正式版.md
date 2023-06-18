@@ -18,7 +18,7 @@ from:消息源的用户id
 to:消息目标用户id
 type:分为 webrtc,message两种，不同的type对应不同的payload，解析的时候请注意
 timestamp: 消息发送时间,ISO8601 format
-userAgent: "android/version;room/version 或者 mobile/version 或者 outdoor/version", #这里的room/version，表示室内机，mobile/version表示移动端，outdoor/version表示室外机,后面的版本表示产品版本。
+userAgent: "android/version;room/version 或者 mobile/version 或者 outdoor/version", #这里的room/version，表示室内机，mobile/version表示移动端，outdoor/version表示室外机（包括中心管理机，围墙机等）,后面的版本表示产品版本。
 sessionId:会话标识，有时候这个标识很有用，可以标识一组信息的归属
 payload:经过base64编码的负载内容
 以下内容客户端不要设置，这个是服务器专有回复，而且只在发生转发错误得时候才会设置
@@ -41,7 +41,7 @@ statusCode：404：对方离线，400：json格式有误，比如to与from相同
    "jsep":"base64"
 }
 type:表示消息类型：SDP_OFFER：表示向对方提供offer，SDP_ANSWER：表示向对方提供answer，ICE_CANDIDATE：表示ice协商消息
-server：当type=SDP_OFFER 时需要提供给对方，本次所用的ICE服务器信息。其他类型不需要，可以不提供。
+server：当type=SDP_OFFER 时需要提供给对方本次所用的ICE服务器信息。其他类型不需要，可以不提供。
     参考： https://developer.mozilla.org/en-US/docs/Web/API/RTCIceServer/urls
 jsep：经过base64编码的webrtc sdp或者ice详细信息。这个由webrtc生成，可以直接给webrtc。这里经由base64编码，是因为上层一般不会关心里面具体的内容，直接传给
 webrtc即可。
@@ -75,10 +75,31 @@ enum MessageResult {
  ResultBadCredentials, //如果sessionId不匹配，或者权限不足，都会返回这个错误
  ResultWebRtcError //启动webrtc 失败
 };
-通讯双方，一旦发现错误，需要给对方发送hangup，并给出合理的MessageResult
+
 ~~~
 
+# 门禁交互逻辑
+~~~
+室外机呼叫逻辑：
+室外机一般由三种组合呼叫逻辑，首先是pad室内机呼叫，其次是移动端呼叫，最后是电话呼叫。三种逻辑由策略来配置，其中，pad室内机呼叫是立即执行，无需任何等待，
+移动端app呼叫需要指定一个延时，比如30秒。正常情况下，会在会话开始的30秒后开始向移动端推送呼叫请求，然后等待移动端回复。
+当移动端和室内机都超时之后，才开始呼叫电话（因为技术原因，此电话呼叫和其他两种不能共存，必须在前二者结束之后才能开始电话呼叫）。但呼叫室内机和移动端可以同时，
+本质上都是webrtc呼叫。电话呼叫虽然也是webrtc底层技术，但二者不是一回事，共存时导致录音设备冲突。
+首先，室外机会通过点对点的http向指定的用户id发送http请求（接口在/api/webrtc)，当室外机获取到iceserverlist的时候，将通过websocket服务器向指定设备发送请求。
+二者之间有微小的时间差，通过websocket发送请求之前，会检查p2p有没有接收，如果接受了，则不会从websocket发送请求。同时走两个路由发送请求的可能性是存在的。
+室内机两个路由都可以接受之，室外机只会选择最先收到回复的路由。被呼叫端回复invite,ack=true,如果result=ResultOK，表示接受，其他的表示拒绝，室外机将忽略。
+室内机必须回复invite，可以result=ResultBusy，表明自己此刻忙碌，比如正在其他会话。不回复的话将拖延会话进度。
 
+当室外机收到invite ack，且ResultOK之后，立即向接受方发送offer，注意，接受方无需向服务器请求ice 服务器信息，offer中已经包含。如果是点对点呼叫，无需ice server信息。 
+室内机/移动端收到offer之后。建立webrtc peerchannel，并将webrtc生成的answer和ice candidation信息按照invite路由转发给室外机，呼叫建立完成。此刻可以看到室外机视频。
+作为webrtc来说，没有早期媒体的概念，一般是在建立连接之前进行呼叫确认，我们这里是模拟sip的早期媒体，接收端需要发送pickup信令，以使得室外机开启声音。
+如果室内机发送接听指令，则室外机会挂断除了接听设备之外的其他所有会话。当然，如果接听指令到达时，会话已经被其他设备接听，则回复挂断，result= ResultkAnsweredOnOtherDevice，data中包含接听的userid。
+如果室内机没有接听直接挂断，此刻发送hangup，但result=ResultAbort，表示会话立即中止。如果result=ResultOK，则其他会话将保持。
+
+查看监控的室内机按照上述室外机的逻辑处理即可。
+通讯双方，一旦发现错误，需要给对方发送hangup，并给出合理的MessageResult
+注意，invite中的sessionid在整个会话逻辑中保持不变，这个由发起方来定义。如果给出错误的sessionid，视为无效。
+~~~
 
 
 # 协议传输
