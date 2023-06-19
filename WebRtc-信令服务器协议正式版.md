@@ -270,9 +270,12 @@ public:
 
 enum class DeviceType : int {
  DeviceTypeUnknown,
- DeviceTypeRoom,
+ DeviceTypePad,
  DeviceTypeMobile,
- DeviceTypeOutdoor
+ DeviceTypeUnit,
+ DeviceTypeCenter,
+ DeviceTypeWall,
+ DeviceTypeVilla
 };
 
 class UserAgent {
@@ -281,14 +284,17 @@ public:
  ~UserAgent();
  UserAgent(const UserAgent &);
  UserAgent &operator=(const UserAgent &);
-
- std::string ToString() const;
- DeviceType type() const;
-
  static bool FromString(const std::string &str, UserAgent *user_agent);
 
- std::pair<std::string, std::string> platform_version;
- std::pair<std::string, std::string> device_version;
+ std::string ToString() const;
+ bool IsRoomDevice() const;
+ DeviceType type() const;
+
+ std::string platform;
+ std::string platform_version;
+ std::string device_type;
+ std::string device_subtype;
+ std::string device_version;
 };
 
 /*
@@ -564,31 +570,51 @@ bool UserAgent::FromString(const std::string &str, UserAgent *user_agent) {
   auto platform = base::SplitString(v[0], "/", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
   if (platform.size() < 2)
     return false;
-  user_agent->platform_version = {platform[0], platform[1]};
+  user_agent->platform = platform[0];
+  user_agent->platform_version = platform[1];
 
   auto device = base::SplitString(v[1], "/", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
-  if (device.size() < 2)
+  if (device.size() < 3)
     return false;
-  user_agent->device_version = {device[0], device[1]};
+  user_agent->device_type = device[0];
+  user_agent->device_subtype = device[1];
+  user_agent->device_version = device[2];
   return true;
 }
 
 std::string UserAgent::ToString() const {
-  return base::StringPrintf("%s/%s;%s/%s", platform_version.first.c_str(),
-                            platform_version.second.c_str(),
-                            device_version.first.c_str(),
-                            device_version.second.c_str());
+  return base::StringPrintf("%s/%s;%s/%s/%s", platform.c_str(),
+                            platform_version.c_str(),
+                            device_type.c_str(),
+                            device_subtype.c_str(),
+                            device_version.c_str());
+}
+
+bool UserAgent::IsRoomDevice() const {
+  return base::CompareCaseInsensitiveASCII(device_type, "room") == 0;
 }
 
 DeviceType UserAgent::type() const {
-  if (base::CompareCaseInsensitiveASCII(platform_version.first, "room") == 0) {
-    return DeviceType::DeviceTypeRoom;
-  }
-  if (base::CompareCaseInsensitiveASCII(platform_version.first, "mobile") == 0) {
-    return DeviceType::DeviceTypeMobile;
-  }
-  if (base::CompareCaseInsensitiveASCII(platform_version.first, "outdoor") == 0) {
-    return DeviceType::DeviceTypeOutdoor;
+  if (base::CompareCaseInsensitiveASCII(device_type, "room") == 0) {
+    if (base::CompareCaseInsensitiveASCII(device_subtype, "pad") == 0) {
+      return DeviceType::DeviceTypePad;
+    }
+    if (base::CompareCaseInsensitiveASCII(device_subtype, "mobile") == 0) {
+      return DeviceType::DeviceTypeMobile;
+    }
+  } else if (base::CompareCaseInsensitiveASCII(device_type, "outdoor") == 0) {
+    if (base::CompareCaseInsensitiveASCII(device_subtype, "unit") == 0) {
+      return DeviceType::DeviceTypeUnit;
+    }
+    if (base::CompareCaseInsensitiveASCII(device_subtype, "center") == 0) {
+      return DeviceType::DeviceTypeCenter;
+    }
+    if (base::CompareCaseInsensitiveASCII(device_subtype, "wall") == 0) {
+      return DeviceType::DeviceTypeWall;
+    }
+    if (base::CompareCaseInsensitiveASCII(device_subtype, "villa") == 0) {
+      return DeviceType::DeviceTypeVilla;
+    }
   }
   return DeviceType::DeviceTypeUnknown;
 }
