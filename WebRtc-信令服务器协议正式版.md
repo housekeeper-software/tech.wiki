@@ -5,7 +5,7 @@
    "to":"2",
    "type":"webrtc",
    "timestamp":"2023-05-17T05:52:01.123Z",
-   "userAgent":"platform/version;app/version",
+   "userAgent":"platform/version;outdoor/unit/version",
    "sessionId":"xxxxx",
    "payload":"ssss",
    "statusResponse":{
