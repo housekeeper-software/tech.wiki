@@ -281,13 +281,13 @@ enum class DeviceType : int {
 class UserAgent {
 public:
  UserAgent();
+ explicit UserAgent(const std::string &str);
  ~UserAgent();
  UserAgent(const UserAgent &);
  UserAgent &operator=(const UserAgent &);
  static bool FromString(const std::string &str, UserAgent *user_agent);
 
  std::string ToString() const;
- bool IsRoomDevice() const;
  DeviceType type() const;
 
  std::string platform;
@@ -295,6 +295,8 @@ public:
  std::string device_type;
  std::string device_subtype;
  std::string device_version;
+private:
+ bool Parse(const std::string &str);
 };
 
 /*
@@ -400,11 +402,14 @@ public:
  static bool FromString(const std::string &json, SignalingMessage *message);
  static bool FromByteArray(const uint8_t *data, size_t len, SignalingMessage *message);
  std::string ToString() const;
+ std::string ReadableString() const;
  std::string PeerId() const;
  bool IsAccepted() const;
  bool OK() const;
  bool IsWebRtcMessage() const;
- bool IsSessionMatch(const std::string &session_id) const;
+ bool IsCommonMessage() const;
+ bool IsSessionMatch(const std::string &sessionid) const;
+ SignalingMessage ServiceUnavailable() const;
 
  std::string from; //sender userid
  std::string to; //target userid
@@ -561,24 +566,35 @@ UserAgent::~UserAgent() = default;
 UserAgent::UserAgent(const UserAgent &) = default;
 UserAgent &UserAgent::operator=(const UserAgent &) = default;
 
-//static
-bool UserAgent::FromString(const std::string &str, UserAgent *user_agent) {
+UserAgent::UserAgent(const std::string &str) {
+  Parse(str);
+}
+
+bool UserAgent::Parse(const std::string &str) {
   std::vector<std::string> v = base::SplitString(str, ";", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
   if (v.size() < 2)
     return false;
 
-  auto platform = base::SplitString(v[0], "/", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
+  auto platform_vector = base::SplitString(v[0], "/", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
   if (platform.size() < 2)
     return false;
-  user_agent->platform = platform[0];
-  user_agent->platform_version = platform[1];
+  platform = platform_vector[0];
+  platform_version = platform_vector[1];
 
   auto device = base::SplitString(v[1], "/", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
   if (device.size() < 3)
     return false;
-  user_agent->device_type = device[0];
-  user_agent->device_subtype = device[1];
-  user_agent->device_version = device[2];
+  device_type = device[0];
+  device_subtype = device[1];
+  device_version = device[2];
+  return true;
+}
+//static
+bool UserAgent::FromString(const std::string &str, UserAgent *user_agent) {
+  UserAgent ua;
+  if (!ua.Parse(str))
+    return false;
+  *user_agent = ua;
   return true;
 }
 
@@ -588,10 +604,6 @@ std::string UserAgent::ToString() const {
                             device_type.c_str(),
                             device_subtype.c_str(),
                             device_version.c_str());
-}
-
-bool UserAgent::IsRoomDevice() const {
-  return base::CompareCaseInsensitiveASCII(device_type, "room") == 0;
 }
 
 DeviceType UserAgent::type() const {
@@ -628,10 +640,9 @@ bool WebRtcMessage::FromString(const std::string &json, WebRtcMessage *message) 
   auto value = base::JSONReader::ReadDeprecated(json);
   if (!value) return false;
   const base::DictionaryValue *root = nullptr;
-  if (!value->GetAsDictionary(&root) || !root)
+  if (!value->GetAsDictionary(&root))
     return false;
   root->GetString("type", &message->type);
-
   IceServerList::FromJson(root, &message->ice_server_list);
   if (root->GetString("jsep", &message->jsep)) {
     base::Base64Decode(message->jsep, &message->jsep);
@@ -676,7 +687,7 @@ bool CommonMessage::FromString(const std::string &json, CommonMessage *message) 
   auto value = base::JSONReader::ReadDeprecated(json);
   if (!value) return false;
   const base::DictionaryValue *root = nullptr;
-  if (!value->GetAsDictionary(&root) || !root)
+  if (!value->GetAsDictionary(&root))
     return false;
   root->GetString("type", &message->type);
   root->GetBoolean("ack", &message->ack);
@@ -728,7 +739,7 @@ bool SignalingMessage::FromString(const std::string &json, SignalingMessage *mes
   auto value = base::JSONReader::ReadDeprecated(json);
   if (!value) return false;
   const base::DictionaryValue *root = nullptr;
-  if (!value->GetAsDictionary(&root) || !root)
+  if (!value->GetAsDictionary(&root))
     return false;
   root->GetString("from", &message->from);
   root->GetString("to", &message->to);
@@ -741,22 +752,25 @@ bool SignalingMessage::FromString(const std::string &json, SignalingMessage *mes
 
   if (root->GetString("payload", &str)) {
     base::Base64Decode(str, &str);
-
     if (base::CompareCaseInsensitiveASCII(message->type, kTypeWebRtc) == 0) {
-      WebRtcMessage web_rtc_message;
-      if (WebRtcMessage::FromString(str, &web_rtc_message)) {
-        message->webrtc_message = base::make_optional<WebRtcMessage>(std::move(web_rtc_message));
+      WebRtcMessage webrtc_message;
+      if (WebRtcMessage::FromString(str, &webrtc_message)) {
+        message->webrtc_message = base::make_optional<WebRtcMessage>(std::move(webrtc_message));
+      } else {
+        LOG(ERROR) << "Failed to parse webrtc message(" << str << ")";
       }
     } else if (base::CompareCaseInsensitiveASCII(message->type, kTypeMessage) == 0) {
       CommonMessage common_message;
       if (CommonMessage::FromString(str, &common_message)) {
         message->common_message = base::make_optional<CommonMessage>(std::move(common_message));
+      } else {
+        LOG(ERROR) << "Failed to parse common message(" << str << ")";
       }
     }
   }
   if (root->GetString("timestamp", &str)) {
     if (!base::Time::FromUTCString(str.c_str(), &message->timestamp)) {
-      LOG(ERROR) << "parse timestamp failed:" << str;
+      LOG(ERROR) << "Failed to parse timestamp(" << str << ")";
     }
   }
   const base::DictionaryValue *response = nullptr;
@@ -765,9 +779,12 @@ bool SignalingMessage::FromString(const std::string &json, SignalingMessage *mes
     if (response->GetInteger("statusCode", &v)) {
       message->status_code = base::make_optional(v);
     }
-    if (response->GetString("description", &str)) {
-      message->status_description = base::make_optional(str);
+    std::string description;
+    if (response->GetString("description", &description)) {
+      message->status_description = base::make_optional(description);
     }
+    LOG(ERROR) << "Failed to send message to(" << message->to
+               << "), code(" << v << "),description(" << description << ")";
   }
   return true;
 }
@@ -799,6 +816,26 @@ std::string SignalingMessage::ToString() const {
   return json;
 }
 
+std::string SignalingMessage::ReadableString() const {
+  if (webrtc_message) {
+    return base::StringPrintf("from:%s\nto:%s\ntype:%s\nuseragent:%s\nsession:%s\ntimestamp:%s\nmessage:(%s)",
+                              from.c_str(), to.c_str(), type.c_str(), user_agent.ToString().c_str(),
+                              sessiond_id.c_str(),
+                              base::TimeToISO8601(timestamp).c_str(),
+                              webrtc_message->ToString().c_str());
+  } else if (common_message) {
+    return base::StringPrintf("from:%s\nto:%s\ntype:%s\nuseragent:%s\nsession:%s\ntimestamp:%s\nmessage:(%s)",
+                              from.c_str(), to.c_str(), type.c_str(), user_agent.ToString().c_str(),
+                              sessiond_id.c_str(),
+                              base::TimeToISO8601(timestamp).c_str(),
+                              common_message->ToString().c_str());
+  }
+  return base::StringPrintf("from:%s\nto:%s\ntype:%s\nuseragent:%s\nsession:%s\ntimestamp:%s\nmessage:(unknown type)",
+                            from.c_str(), to.c_str(), type.c_str(), user_agent.ToString().c_str(),
+                            sessiond_id.c_str(),
+                            base::TimeToISO8601(timestamp).c_str());
+}
+
 std::string SignalingMessage::PeerId() const {
   if (status_code) return to;
   return from;
@@ -819,8 +856,19 @@ bool SignalingMessage::IsWebRtcMessage() const {
   return base::CompareCaseInsensitiveASCII(type, kTypeWebRtc) == 0;
 }
 
-bool SignalingMessage::IsSessionMatch(const std::string &session_id) const {
-  return this->sessiond_id == sessiond_id;
+bool SignalingMessage::IsCommonMessage() const {
+  return base::CompareCaseInsensitiveASCII(type, kTypeMessage) == 0;
+}
+
+bool SignalingMessage::IsSessionMatch(const std::string &sessionid) const {
+  return sessiond_id == sessionid;
+}
+
+SignalingMessage SignalingMessage::ServiceUnavailable() const {
+  SignalingMessage response = *this;
+  response.status_code = base::make_optional<int>(StatusServiceUnavailable);
+  response.status_description = base::make_optional<std::string>("server offline");
+  return response;
 }
 
 SignalingMessageBuilder::SignalingMessageBuilder(const std::string &local_userid,
