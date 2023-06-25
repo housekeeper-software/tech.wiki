@@ -410,6 +410,7 @@ public:
  bool IsCommonMessage() const;
  bool IsSessionMatch(const std::string &sessionid) const;
  SignalingMessage ServiceUnavailable() const;
+ void ClearError();
 
  std::string from; //sender userid
  std::string to; //target userid
@@ -429,6 +430,8 @@ class SignalingMessageBuilder {
 public:
  explicit SignalingMessageBuilder(const std::string &local_userid,
                                   const UserAgent &user_agent);
+ explicit SignalingMessageBuilder(const std::string &local_userid,
+                                  const std::string &user_agent);
  virtual ~SignalingMessageBuilder();
  SignalingMessage BuildCommonMessage(const std::string &to,
                                      const std::string &session_id,
@@ -812,7 +815,7 @@ std::string SignalingMessage::ToString() const {
   }
   root.SetString("timestamp", base::TimeToISO8601(timestamp));
 
-  if (status_code) { //在网络不通导致消息没有转发成功，我们模拟服务器的错误包传给底层
+  if (status_code) { //如果消息转发失败，我们模拟服务器的错误包传给底层
     std::unique_ptr<base::DictionaryValue> status(new base::DictionaryValue());
     status->SetInteger("statusCode", *status_code);
     if (status_description) {
@@ -878,6 +881,11 @@ SignalingMessage SignalingMessage::ServiceUnavailable() const {
   response.status_code = base::make_optional<int>(StatusServiceUnavailable);
   response.status_description = base::make_optional<std::string>("server offline");
   return response;
+}
+
+void SignalingMessage::ClearError() {
+  status_code.reset();
+  status_description.reset();
 }
 
 SignalingMessageBuilder::SignalingMessageBuilder(const std::string &local_userid,
