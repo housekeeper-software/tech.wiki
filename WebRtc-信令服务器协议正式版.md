@@ -811,6 +811,15 @@ std::string SignalingMessage::ToString() const {
     root.SetString("payload", payload);
   }
   root.SetString("timestamp", base::TimeToISO8601(timestamp));
+
+  if (status_code) { //在网络不通导致消息没有转发成功，我们模拟服务器的错误包传给底层
+    std::unique_ptr<base::DictionaryValue> status(new base::DictionaryValue());
+    status->SetInteger("statusCode", *status_code);
+    if (status_description) {
+      status->SetString("description", *status_description);
+    }
+    root.Set("statusResponse", std::move(status));
+  }
   std::string json;
   base::JSONWriter::Write(root, &json);
   return json;
@@ -875,6 +884,9 @@ SignalingMessageBuilder::SignalingMessageBuilder(const std::string &local_userid
                                                  const UserAgent &user_agent)
     : local_userid_(local_userid),
       user_agent_(user_agent) {}
+SignalingMessageBuilder::SignalingMessageBuilder(const std::string &local_userid,
+                                                 const std::string &user_agent)
+    : SignalingMessageBuilder(local_userid, UserAgent(user_agent)) {}
 SignalingMessageBuilder::~SignalingMessageBuilder() = default;
 
 SignalingMessage
