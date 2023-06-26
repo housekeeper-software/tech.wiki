@@ -244,10 +244,19 @@ enum class MessageRoute : int {
  kServerRoute
 };
 
-struct IceServer {
+class IceServer {
+public:
+ IceServer();
+ ~IceServer();
+ IceServer(const IceServer &);
+ IceServer &operator=(const IceServer &);
+ bool IsExpired() const;
+ bool IsTurn() const;
  std::string username;
  std::string credential;
+ int ttl;
  std::vector<std::string> urls;
+ base::TimeTicks expired_time;
 };
 
 class IceServerList {
@@ -263,6 +272,7 @@ public:
  std::string ToString() const;
  void ToJson(base::DictionaryValue *root) const;
  void AddServer(const IceServer &server);
+ void RemoveExpiredServer();
  bool empty() const { return server_list.empty(); }
 
  std::vector<IceServer> server_list;
@@ -306,6 +316,7 @@ private:
       {
          "userName":"",
          "password":"",
+         "ttl":86400,
          "urls":[
             "stun:stun.l.google.com:19302"
          ]
@@ -484,6 +495,19 @@ const char kTypeUnlock[] = "unlock";
 const char kTypeElevator[] = "elevator";
 const char kTypeText[] = "text";
 
+IceServer::IceServer()
+    : ttl(0) {}
+IceServer::~IceServer() = default;
+IceServer::IceServer(const IceServer &) = default;
+IceServer &IceServer::operator=(const IceServer &) = default;
+bool IceServer::IsExpired() const {
+  return expired_time < base::TimeTicks::Now();
+}
+bool IceServer::IsTurn() const {
+  if (urls.empty()) return false;
+  return base::StartsWith(urls[0], "turn:", base::CompareCase::INSENSITIVE_ASCII);
+}
+
 IceServerList::IceServerList() = default;
 IceServerList::~IceServerList() = default;
 IceServerList::IceServerList(const IceServerList &) = default;
@@ -495,6 +519,7 @@ std::string IceServerList::ToString() const {
     std::unique_ptr<base::DictionaryValue> ice(new base::DictionaryValue());
     ice->SetString("username", i.username);
     ice->SetString("credential", i.credential);
+    ice->SetInteger("ttl", i.ttl);
     std::unique_ptr<base::ListValue> urls(new base::ListValue());
     for (const auto &j : i.urls) {
       urls->AppendString(j);
@@ -509,6 +534,16 @@ std::string IceServerList::ToString() const {
 
 void IceServerList::AddServer(const IceServer &server) {
   server_list.push_back(server);
+}
+
+void IceServerList::RemoveExpiredServer() {
+  for (auto it = server_list.begin(); it != server_list.end();) {
+    if ((*it).IsTurn() && (*it).IsExpired()) {
+      it = server_list.erase(it);
+    } else {
+      ++it;
+    }
+  }
 }
 
 bool IceServerList::FromString(const std::string &json, IceServerList *ice_server_list) {
@@ -543,6 +578,10 @@ bool IceServerList::FromJson(const base::DictionaryValue *value, IceServerList *
     }
     item->GetString("username", &server.username);
     item->GetString("credential", &server.credential);
+    item->GetInteger("ttl", &server.ttl);
+    if (server.ttl > 0) {
+      server.expired_time = base::TimeTicks::Now() + base::TimeDelta::FromSeconds(server.ttl);
+    }
     ice_server_list->AddServer(server);
   }
   return true;
@@ -554,6 +593,7 @@ void IceServerList::ToJson(base::DictionaryValue *root) const {
     std::unique_ptr<base::DictionaryValue> ice(new base::DictionaryValue());
     ice->SetString("username", i.username);
     ice->SetString("credential", i.credential);
+    ice->SetInteger("ttl", i.ttl);
     std::unique_ptr<base::ListValue> urls(new base::ListValue());
     for (const auto &j : i.urls) {
       urls->AppendString(j);
@@ -815,7 +855,7 @@ std::string SignalingMessage::ToString() const {
   }
   root.SetString("timestamp", base::TimeToISO8601(timestamp));
 
-  if (status_code) { //如果消息转发失败，我们模拟服务器的错误包传给底层
+  if (status_code) {
     std::unique_ptr<base::DictionaryValue> status(new base::DictionaryValue());
     status->SetInteger("statusCode", *status_code);
     if (status_description) {
