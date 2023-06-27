@@ -244,6 +244,8 @@ enum class MessageRoute : int {
  kServerRoute
 };
 
+std::string MessageRouteToString(MessageRoute message_route);
+
 class IceServer {
 public:
  IceServer();
@@ -343,6 +345,7 @@ public:
 enum MessageResult {
  kResultOK,
  kResultBusy,  //for invite
+ kResultNoResponse, //for invite
  kResultAbort,//for hangup
  kResultAnsweredOnOtherDevice, //for hangup
  kResultBadCredentials,//for session not match,or other
@@ -450,8 +453,8 @@ public:
  SignalingMessage BuildCommonMessage(const std::string &to,
                                      const std::string &session_id,
                                      const char *type,
-                                     bool ack = false,
                                      int result = kResultOK,
+                                     bool ack = false,
                                      const std::string &data = {},
                                      bool encode = false) const;
  SignalingMessage BuildWebRtcMessage(const std::string &to,
@@ -494,6 +497,13 @@ const char kTypeHangup[] = "hangup";
 const char kTypeUnlock[] = "unlock";
 const char kTypeElevator[] = "elevator";
 const char kTypeText[] = "text";
+
+std::string MessageRouteToString(MessageRoute message_route) {
+  if (message_route == MessageRoute::kP2PRoute) {
+    return "local";
+  }
+  return "server";
+}
 
 IceServer::IceServer()
     : ttl(0) {}
@@ -955,8 +965,8 @@ SignalingMessage
 SignalingMessageBuilder::BuildCommonMessage(const std::string &to,
                                             const std::string &session_id,
                                             const char *type,
-                                            bool ack,
                                             int result,
+                                            bool ack,
                                             const std::string &data,
                                             bool encode) const {
   CommonMessage common_message(type, ack, result, data, encode);
