@@ -249,13 +249,6 @@ extern const char kTypeUnlock[];
 extern const char kTypeElevator[];
 extern const char kTypeText[];
 
-enum class MessageRoute : int {
- kP2PRoute,
- kServerRoute
-};
-
-std::string MessageRouteToString(MessageRoute message_route);
-
 class IceServer {
 public:
  IceServer();
@@ -507,13 +500,6 @@ const char kTypeHangup[] = "hangup";
 const char kTypeUnlock[] = "unlock";
 const char kTypeElevator[] = "elevator";
 const char kTypeText[] = "text";
-
-std::string MessageRouteToString(MessageRoute message_route) {
-  if (message_route == MessageRoute::kP2PRoute) {
-    return "local";
-  }
-  return "server";
-}
 
 IceServer::IceServer()
     : ttl(0) {}
