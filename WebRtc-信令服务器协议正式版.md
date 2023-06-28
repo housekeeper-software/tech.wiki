@@ -1018,6 +1018,20 @@ SignalingMessageBuilder::BuildWebRtcMessage(const std::string &to,
 #include "net/http/url_fetcher.h"
 
 namespace webrtc {
+
+class WebRtcIceServerRequestParameters {
+public:
+ WebRtcIceServerRequestParameters();
+ virtual ~WebRtcIceServerRequestParameters();
+ WebRtcIceServerRequestParameters(const WebRtcIceServerRequestParameters &);
+ WebRtcIceServerRequestParameters &operator=(const WebRtcIceServerRequestParameters &);
+ std::string url;
+ std::string auth_key;
+ std::string auto_secret;
+ std::vector<std::pair<std::string, std::string>> addition_header_list;
+ std::string json_body;
+};
+
 class WebRtcIceServerManager {
 public:
  WebRtcIceServerManager();
