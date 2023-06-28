@@ -527,7 +527,7 @@ IceServer::~IceServer() = default;
 IceServer::IceServer(const IceServer &) = default;
 IceServer &IceServer::operator=(const IceServer &) = default;
 bool IceServer::IsExpired() const {
-  return expired_time < base::TimeTicks::Now();
+  return expired_time > base::TimeTicks::Now() - base::TimeDelta::FromHours(1);
 }
 bool IceServer::IsTurn() const {
   if (urls.empty()) return false;
