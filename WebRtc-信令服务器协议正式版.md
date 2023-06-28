@@ -42,6 +42,9 @@ room/pad/version,room/mobile/version,表示室内机/室内机子类型/室内�
       {
          "username":"",
          "credential":"",
+         "ttl":86400, #以秒为单位的这个账号的有效期。从服务器返回的时候开始计时间。注意，ttl只影响到turn服务器，对stun没有影响。
+                      #应为stun服务器负载极低，一般使用google免费的即可。而turn服务器用来中转，必须注意账号的安全性。
+                      #在使用的时候，如果账号存活时间超过 ttl-3600秒就算过期，需要重新获取。服务器一般默认配置24小时有效期
          "urls":[
             "stun:stun.l.google.com:19302"  #这个是google免费的stun服务器，这里没有配置turn服务器，因为后期再部署。
          ]
@@ -79,6 +82,7 @@ result：命令执行结果，如下：
 enum MessageResult {
  ResultOK,
  ResultBusy,  //for invite
+ ResultNoResponse, //这个错误代码是本机所用，对端不会收到，表示进行多轮的invite操作，但最终无人响应
  ResultAbort, //for hangup，表明是用户主动挂断（不管有没有接听），则室外机将中止所有的呼叫，如果是超时自动挂断，则ResultOK，呼叫还将继续
  ResultkAnsweredOnOtherDevice, //for hangup
  ResultBadCredentials, //如果sessionId不匹配，或者权限不足，都会返回这个错误
@@ -134,20 +138,29 @@ key,secret需要通过其他途径获得
 
 # 发起会话流程
 ~~~
-这里需要注意，在新的设计中，向某一方发起呼叫之前，需要先发送一个invite消息，在规定的时间内收到回复才会走webrtc的呼叫。
-否则将继续尝试其他的路由。比如，如果对方是室内机，我们先从点对点的路由发送invite包，如果在5秒内没有回复，我们认为该路由不可用，则继续使用
-websocket的路由发送invite，如果在规定的时间内没有回复，则忽略对此设备的呼叫。
-如果支持移动端呼叫的话，需要先通过web服务器发送推送消息（可以附带一张快照），对方收到并登录websocket服务器，发送ack包之后，才会继续走webrtc呼叫。
-当所有的请求都没有响应，则根据配置是否进行电话呼叫。
-之所以增加探测功能，是考虑到项目上可能存在异构的走线方式，比如某些室内机存在点对点通道，有些则没有。按照以前的方案很难很好的实现这点，
-如果增加探测过程，则可以寻找出最佳的呼叫路径。
+室外机发起会话流程：
+首先执行邀请操作，这时候可以设置多个通道邀请（上层可以配置一个或者多个通道的名称），总体邀请有效期为10秒（可配置），超时无人应答则视为呼叫失败。
+其中,如果配置P2P通道的话，则应该优先发送邀请，其他通道会延迟500毫秒开始发送邀请。如果没有配置P2P通道，则立即向所有通道发送邀请。
+室内机可能在一个或者多个通道接收到相同sessionid的邀请，如果有接听条件的话（此刻用户无感知，只要有接听的物理条件即可），立即回复ack包。对于从其他通道的相同sessionid的
+邀请应立即拒绝（回复ack，result=busy）。当然也可以置之不理。
+室内机一旦接受了邀请，应该创建一个对象来保存这个状态，并且等待室外机发送webrtc的 offer。当然，接受邀请之后应该启动定时器，确保当室外机或者网络异常的情况下，会话过期之后清理现场。
+对于每一个室内机标识（可以是房号：单元门口机等，或者唯一的id：别墅门口机），只要收到一个接受邀请的回复，这个室内机的邀请过程立即结束，并立即进入呼叫过程，开始向接受的
+终端发送offer。在室内机回复 answer之后，室内机将看到画面。但此刻没有声音，因为室外机默认禁止了声音，需要用户在室内机上点击【接听】按钮，室内机发送pickup指令之后，室外机
+使能声音，双方都可以如此处理。这不是webrtc默认的逻辑，是经过修改的以实现可视对讲的场景需求。
+在对讲过程中，任意一方均可向对方发送hangup指令，则会话结束。注意，hangup指令无需回复。发送方发送之后立即结束会话，不管对端有没有收到。
+在邀请过程中还经常存在另外一种场景，当某个设备接受邀请之后，就收到了挂断指令，原因是消息到达太迟了，会话已经在其他设备上接听了。
+室内机发送会话流程（比如查看室外机监控，或者呼叫其他终端）：
+这个过程和室外机发送邀请过程一致。
 
-1.发起方先方式  type:message, subtype:invite，
-2.接收方根据情况回复，ack=true,result：ResultNone 表示同意，其他则表示拒绝，同时表示原因。 
-3.在如下情况需要拒绝：
-  a) 当前会话已经接通
-  b) 已经接通了这个用户的会话，可能在多个通道收到同一个sessionid表示的请求。
-  c) 其他
+补充一点，对于P2P通道，邀请会立即发送，对于其他通道，发送端首先场景获取ice server列表（从本地缓存或者服务器），只有成功获取到ice sever之后才会发送邀请。
+因为没有ice server通话无法建立。
+~~~
+
+# ICE 服务器列表的处理
+~~~
+ICE 服务器信息对通话至关重要，没有的话无法建立会话（除了P2P通道，无需ice服务器信息）。一般来所，turn服务器分配的账号都有一定的期限（ttl），如果在设备端需要维护这个
+有效期。
+具体可以参考下面的源码
 ~~~
 
 # 特别注意
@@ -209,13 +222,20 @@ signal服务器预先配置一个认证服务器的接口地址。将使用 key 
 
 # 多个信令服务器
 ~~~
-在设计中，需要考虑多个信令服务器的场景，尤其是室外机，因为还可以呼叫到手机端，而手机端必然在公网上，不能使用社区内网服务器。
-因而，在云端还存在一台信令服务器和中转服务器。一般情况下，室外机需要处理以下几种信令服务器：
-1.点对点信令服务器，在本方案中，约束为webservice接口（直接访问对端的指定http端口）
-2.社区内网信令服务器和中转服务器
-3.公网上信令服务器和中转服务器
-对于单一目标设备，以上三种通道只能由一种被选中。信令中包含选择的过程，就是发送invite消息，第一个收到回复的就是被选择的通道，其他
-的通道被忽略。
+  我们支持一个P2P通道和多个Server通道，每个通道以不同的名称区别
+  在呼叫的时候，我们可以配置一个或者多个通道，具体的场景如下：
+  对于室外机，可以呼叫P2P通道，也可以同时呼叫社区内网的server通道，也可以呼叫位于云端的通道（包括室内机和手机端）
+  对于室内机，可以通过云端上线，也可以通过社区内网服务器上线，也可二者均可以上线，这样布线方式非常灵活。
+  对于移动端，一般通过云端上线即可。
+  通过invite机制，我们可以寻找到最佳的呼叫通道，哪个通道反馈最快就选择哪个
+~~~
+
+# P2P 信令通道
+~~~
+室内机和室外机均启动http server，侦听到双方共识的端口（别墅门口机可以通过ssdp协议协商）。httpserver本身可以用于其他用途，但我们保留 /api/webrtc（POST方法，且
+无任何认证）接口专门
+用于webrtc信令交互。一般而言，为了处理方便，我们不适用request/response模式，向对方发送信令，对方只需要返回200即可，不要在请求中发送回复信令。
+如果要发送新的信令或者ack包，请向对端发送request操作。
 ~~~
 # 客户端信令解析和处理的参考代码
 ~~~
@@ -983,5 +1003,123 @@ SignalingMessageBuilder::BuildWebRtcMessage(const std::string &to,
   return signaling_message;
 }
 
+}
+~~~
+
+# 终端上的ice 服务器列表管理
+~~~
+头文件：
+#ifndef WEBRTC_WEBRTC_ICESERVER_MANAGER_H_
+#define WEBRTC_WEBRTC_ICESERVER_MANAGER_H_
+
+#include <memory>
+#include <string>
+#include "base/macros.h"
+#include "base/synchronization/lock.h"
+#include "webrtc/webrtc_config.h"
+#include "net/http/url_fetcher.h"
+
+namespace webrtc {
+class WebRtcIceServerManager {
+public:
+ WebRtcIceServerManager();
+ virtual ~WebRtcIceServerManager();
+ void AddParameter(const std::string &channel_name, const WebRtcIceServerRequestParameters &parameters);
+ void RemoveParameter(const std::string &channel_name);
+ base::Optional<WebRtcIceServerRequestParameters> GetParameter(const std::string &channel_name);
+ void AddIceServer(const std::string &channel_name, const IceServerList &ice_server_list);
+ base::Optional<IceServerList> GetIceServer(const std::string &channel_name);
+ base::Optional<brillo::http::RequestID> Request(const std::string &channel_name,
+                                                 const scoped_refptr<net::http::URLFetcher> &url_fetcher,
+                                                 net::http::URLFetcherCompletionCallback callback);
+private:
+ void DeleteParameter(const std::string &channel_name);
+ std::map<std::string, IceServerList> ice_list_;
+ std::map<std::string, WebRtcIceServerRequestParameters> request_params_;
+ base::Lock lock_;
+ DISALLOW_COPY_AND_ASSIGN(WebRtcIceServerManager);
+};
+
+}
+
+#endif //WEBRTC_WEBRTC_ICESERVER_MANAGER_H_
+//////////////////////////////////////////////////
+//具体实现
+#include "webrtc/webrtc_iceserver_manager.h"
+#include "net/http/http_signature.h"
+
+namespace webrtc {
+WebRtcIceServerManager::WebRtcIceServerManager() = default;
+WebRtcIceServerManager::~WebRtcIceServerManager() = default;
+
+void WebRtcIceServerManager::AddParameter(const std::string &channel_name,
+                                          const WebRtcIceServerRequestParameters &parameters) {
+  base::AutoLock l(lock_);
+  DeleteParameter(channel_name);
+  request_params_.emplace(channel_name, parameters);
+}
+
+void WebRtcIceServerManager::RemoveParameter(const std::string &channel_name) {
+  base::AutoLock l(lock_);
+  DeleteParameter(channel_name);
+}
+
+void WebRtcIceServerManager::DeleteParameter(const std::string &channel_name) {
+  auto iter = request_params_.find(channel_name);
+  if (iter != request_params_.end()) {
+    request_params_.erase(iter);
+  }
+}
+
+base::Optional<WebRtcIceServerRequestParameters>
+WebRtcIceServerManager::GetParameter(const std::string &channel_name) {
+  base::AutoLock l(lock_);
+  auto iter = request_params_.find(channel_name);
+  if (iter == request_params_.end())
+    return base::nullopt;
+  return base::make_optional(iter->second);
+}
+
+void WebRtcIceServerManager::AddIceServer(const std::string &channel_name, const IceServerList &ice_server_list) {
+  base::AutoLock l(lock_);
+  auto iter = ice_list_.find(channel_name);
+  if (iter != ice_list_.end()) {
+    ice_list_.erase(iter);
+  }
+  ice_list_.emplace(channel_name, ice_server_list);
+}
+
+base::Optional<IceServerList> WebRtcIceServerManager::GetIceServer(const std::string &channel_name) {
+  base::AutoLock l(lock_);
+  auto iter = ice_list_.find(channel_name);
+  if (iter == ice_list_.end())
+    return base::nullopt;
+
+  iter->second.RemoveExpiredServer();
+  if (iter->second.empty()) {
+    ice_list_.erase(iter);
+    return base::nullopt;
+  }
+  return base::make_optional(iter->second);
+}
+
+base::Optional<brillo::http::RequestID>
+WebRtcIceServerManager::Request(const std::string &channel_name,
+                                const scoped_refptr<net::http::URLFetcher> &url_fetcher,
+                                net::http::URLFetcherCompletionCallback callback) {
+  base::Optional<WebRtcIceServerRequestParameters> params = GetParameter(channel_name);
+  if (!params) {
+    return base::nullopt;
+  }
+  auto headers =
+      net::http::CreateGeniusHttpSignatureHeader(params->auth_key, params->auto_secret,
+                                                 params->addition_header_list);
+  auto id = url_fetcher->PostJson(FROM_HERE,
+                                  params->url,
+                                  params->json_body,
+                                  headers,
+                                  std::move(callback));
+  return base::make_optional(id);
+}
 }
 ~~~
