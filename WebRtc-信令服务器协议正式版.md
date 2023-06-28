@@ -297,7 +297,7 @@ public:
  std::string ToString() const;
  void ToJson(base::DictionaryValue *root) const;
  void AddServer(const IceServer &server);
- void RemoveExpiredServer();
+ bool IsExpired() const;
  bool empty() const { return server_list.empty(); }
 
  std::vector<IceServer> server_list;
@@ -562,14 +562,12 @@ void IceServerList::AddServer(const IceServer &server) {
   server_list.push_back(server);
 }
 
-void IceServerList::RemoveExpiredServer() {
-  for (auto it = server_list.begin(); it != server_list.end();) {
-    if ((*it).IsTurn() && (*it).IsExpired()) {
-      it = server_list.erase(it);
-    } else {
-      ++it;
-    }
+bool IceServerList::IsExpired() const {
+  for (const auto &i : server_list) {
+    if (i.IsTurn() && i.IsExpired())
+      return true;
   }
+  return false;
 }
 
 bool IceServerList::FromString(const std::string &json, IceServerList *ice_server_list) {
@@ -1095,8 +1093,7 @@ base::Optional<IceServerList> WebRtcIceServerManager::GetIceServer(const std::st
   if (iter == ice_list_.end())
     return base::nullopt;
 
-  iter->second.RemoveExpiredServer();
-  if (iter->second.empty()) {
+  if (iter->second.IsExpired()) {
     ice_list_.erase(iter);
     return base::nullopt;
   }
