@@ -406,6 +406,7 @@ gn gen out/Release  --args='target_os="linux" target_cpu="arm" arm_arch="armv7-a
  rtc_enable_avx2=false 是在下电脑比较老，不支持avx2，一般情况下不需要禁止  
  我这里使用clang 编译，如果需要gcc编译，is_clang=false  即可
  我们不用内置的h264 编解码器
+ linux使能 rtc_include_pulse_audio，这个工作的比alsa好，特别对vmware
 ## Debug
 ~~~
 gn gen out/Debug --args='target_os="linux" 
