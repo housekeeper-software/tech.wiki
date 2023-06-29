@@ -428,7 +428,7 @@ gn gen out/Debug --args='target_os="linux"
  rtc_include_tests=false 
  rtc_include_builtin_audio_codecs=true 
  rtc_include_builtin_video_codecs=true 
- rtc_include_pulse_audio=false   
+ rtc_include_pulse_audio=true    
  use_glib=false   
  rtc_use_x11=false 
  rtc_use_pipewire=false  
@@ -467,7 +467,7 @@ gn gen out/Release --args='target_os="linux"
  rtc_include_tests=false 
  rtc_include_builtin_audio_codecs=true 
  rtc_include_builtin_video_codecs=true 
- rtc_include_pulse_audio=false  
+ rtc_include_pulse_audio=true   
  use_glib=false   
  rtc_use_x11=false 
  rtc_use_pipewire=false  
