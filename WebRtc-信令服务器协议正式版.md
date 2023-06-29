@@ -83,7 +83,6 @@ enum MessageResult {
  ResultOK,
  ResultBusy,  //for invite
  ResultNoResponse, //这个错误代码是本机所用，对端不会收到，表示进行多轮的invite操作，但最终无人响应
- ResultAcceptedOnOtherDevice,//在被叫端在接收了一个通道的邀请之后，又收到其他通道的邀请，此刻可以返回这个错误，data中包含已经接收的通道名称
  ResultAbort, //for hangup，表明是用户主动挂断（不管有没有接听），则室外机将中止所有的呼叫，如果是超时自动挂断，则ResultOK，呼叫还将继续
  ResultkAnsweredOnOtherDevice, //for hangup
  ResultBadCredentials, //如果sessionId不匹配，或者权限不足，都会返回这个错误
