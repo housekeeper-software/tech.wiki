@@ -69,7 +69,7 @@ webrtc即可。
    "result":0
 }
 type: 包含如下定义：
-    ---invite：表示想要邀请对方对讲，只有在你确认可以接受新的会话的时候才要回复ack，其他情况必须置之不理
+    ---invite：表示想要邀请对方对讲，接受方在第一个通道收到之后需要回复同意或者busy，其他通道收到相同的会话则忽略
     ---pickup：告诉对方，我方已经摘机，不用回复
     ---hangup：挂断，无需回复
     ---unlock：开锁，需要回复
@@ -81,6 +81,7 @@ ack：是否是确认包，有些包需要对方确认
 result：命令执行结果，如下：
 enum MessageResult {
  ResultOK,
+ ResultBusy, //for invite ，标识忙碌
  ResultAbort, //for hangup，表明是用户主动挂断（不管有没有接听），则室外机将中止所有的呼叫，如果是超时自动挂断，则ResultOK，呼叫还将继续
  ResultkAnsweredOnOtherDevice, //for hangup
  ResultWebRtcError //启动webrtc 失败
