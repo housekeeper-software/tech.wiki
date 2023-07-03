@@ -82,8 +82,9 @@ result：命令执行结果，如下：
 enum MessageResult {
  ResultOK,
  ResultBusy, //for invite ，标识忙碌
+ ResultTimeout,//for invite
  ResultAbort, //for hangup，表明是用户主动挂断（不管有没有接听），则室外机将中止所有的呼叫，如果是超时自动挂断，则ResultOK，呼叫还将继续
- ResultkAnsweredOnOtherDevice, //for hangup
+ ResultkAnsweredOnOtherDevice, //for pickup
  ResultWebRtcError //启动webrtc 失败
  ResultBadCredentials, //权限不足，都会返回这个错误
 
