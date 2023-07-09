@@ -81,15 +81,17 @@ data：正文
 ack：是否是确认包，有些包需要对方确认
 result：命令执行结果，如下：
 enum MessageResult {
- ResultOK,
- ResultBusy, //for invite ，标识忙碌
- ResultTimeout, //for invite
- ResultAbort, //for hangup，表明是用户主动挂断（不管有没有接听），则室外机将中止所有的呼叫，如果是超时自动挂断，则ResultOK，呼叫还将继续
- ResultkAnsweredOnOtherDevice, //for pickup
- ResultWebRtcError //启动webrtc 失败
- ResultBadCredentials, //权限不足，都会返回这个错误
+ kResultOK, //for everthing
+ kResultBusy,//for invite，当我们无法接受对方的邀请，可以回复busy，当然也可以不理，不过快速的回复加快对端的邀请过程，避免无意义的等待。
+ kResultTimeout, //for invite，当接受对方的邀请之后，收到对端的挂断，错误代码为这个，则表示回复已经晚了，对方已经结束了邀请进入了会话状态。立即结束会话即可
+ kResultAbort,//for hangup，这是一个特殊的错误码，发起端收到这个错误代码，如果当前回复无人接听，则立即中止所有呼叫。场景就是，如果室内不想接听，直接挂断，那么
+室外机将中止呼叫，不再呼叫其他设备。这必须是有人干预的场景，如果室内机无人取消，最终超时应当发送kResultOK，室外机将继续等待其他设备接听
 
- ResultNetworkError, //for everything 本地错误
+ kResultAnsweredOnOtherDevice, //for hangup，表明会话已经在其他设备上接听了，data中包含接听设备的信息
+ kResultWebRtcError, //start webrtc failed  ， 启动webrc失败，会话将中止
+ kResultBadCredentials,//for session not match,or other ，目前没有用到，可能用在开锁召梯等功能，表示无权操作
+
+ kResultNetworkError, //for everything: local error，内部错误，不会再网络上给对方
 
 };
 
@@ -240,12 +242,12 @@ signal服务器预先配置一个认证服务器的接口地址。将使用 key 
 无任何认证）接口专门
 用于webrtc信令交互。一般而言，为了处理方便，我们不适用request/response模式，向对方发送信令，对方只需要返回200即可，不要在请求中发送回复信令。
 如果要发送新的信令或者ack包，请向对端发送request操作。
-/api/ping专门用来探测对方是否存活。不适用于对讲，对讲使用invite来探测
+/api/ping专门用来探测对方是否存活。不适用于对讲，对讲使用invite来探测，
 ~~~
 # 客户端信令解析和处理的参考代码
 ~~~
-#ifndef WEBRTC_WEBRTC_MESSAGE_H_
-#define WEBRTC_WEBRTC_MESSAGE_H_
+#ifndef WEBRTC_CORE_WEBRTC_MESSAGE_H_
+#define WEBRTC_CORE_WEBRTC_MESSAGE_H_
 
 #include <map>
 #include <memory>
@@ -273,6 +275,9 @@ extern const char kTypeHangup[];
 extern const char kTypeUnlock[];
 extern const char kTypeElevator[];
 extern const char kTypeText[];
+extern const char kTypePing[];
+
+extern const char kTelephoneUserAgent[];
 
 class IceServer {
 public:
@@ -299,7 +304,7 @@ public:
  static bool FromString(const std::string &json, IceServerList *ice_server_list);
  static bool FromJson(const base::DictionaryValue *root, IceServerList *ice_server_list);
 
- std::string ToString() const;
+ std::string ToJson() const;
  void ToJson(base::DictionaryValue *root) const;
  void AddServer(const IceServer &server);
  bool IsExpired() const;
@@ -315,13 +320,14 @@ enum class DeviceType : int {
  DeviceTypeUnit,
  DeviceTypeCenter,
  DeviceTypeWall,
- DeviceTypeVilla
+ DeviceTypeVilla,
+ DeviceTypeTelephone,
 };
 
 class UserAgent {
 public:
  UserAgent();
- explicit UserAgent(const std::string &str);
+ UserAgent(const std::string &str);
  ~UserAgent();
  UserAgent(const UserAgent &);
  UserAgent &operator=(const UserAgent &);
@@ -361,8 +367,8 @@ public:
  ~WebRtcMessage();
  WebRtcMessage(const WebRtcMessage &other);
  WebRtcMessage &operator=(const WebRtcMessage &other);
+ std::string ToJson() const;
  std::string ToString() const;
-
  static bool FromString(const std::string &json, WebRtcMessage *message);
 
  std::string type;
@@ -371,13 +377,15 @@ public:
 };
 
 enum MessageResult {
- kResultOK,
- kResultBusy,  //for invite
- kResultNoResponse, //for invite
+ kResultOK, //for everthing
+ kResultBusy,//for invite
+ kResultTimeout, //for invite
  kResultAbort,//for hangup
  kResultAnsweredOnOtherDevice, //for hangup
- kResultBadCredentials,//for session not match,or other
  kResultWebRtcError, //start webrtc failed
+ kResultBadCredentials,//for session not match,or other
+
+ kResultNetworkError, //for everything: local error
 };
 
 /*
@@ -400,8 +408,8 @@ public:
  CommonMessage &operator=(const CommonMessage &);
 
  std::string ToString() const;
+ std::string ToJson() const;
  bool IsIntercomMessage() const;
-
  static bool FromString(const std::string &json, CommonMessage *message);
 
  std::string type;
@@ -444,12 +452,15 @@ public:
  static bool FromString(const std::string &json, SignalingMessage *message);
  static bool FromByteArray(const uint8_t *data, size_t len, SignalingMessage *message);
  std::string ToString() const;
- std::string ReadableString() const;
+ std::string ToJson() const;
  std::string PeerId() const;
- bool IsAccepted() const;
  bool OK() const;
  bool IsWebRtcMessage() const;
  bool IsCommonMessage() const;
+ bool IsValidCommonMessage() const;
+ bool IsValidWebRtcMessage() const;
+ bool IsValidInviteMessage() const;
+ bool IsValidInviteAckMessage() const;
  bool IsSessionMatch(const std::string &sessionid) const;
  SignalingMessage ServiceUnavailable() const;
  void ClearError();
@@ -468,39 +479,12 @@ public:
  base::Optional<std::string> status_description;
 };
 
-class SignalingMessageBuilder {
-public:
- explicit SignalingMessageBuilder(const std::string &local_userid,
-                                  const UserAgent &user_agent);
- explicit SignalingMessageBuilder(const std::string &local_userid,
-                                  const std::string &user_agent);
- virtual ~SignalingMessageBuilder();
- SignalingMessage BuildCommonMessage(const std::string &to,
-                                     const std::string &session_id,
-                                     const CommonMessage &message) const;
- SignalingMessage BuildCommonMessage(const std::string &to,
-                                     const std::string &session_id,
-                                     const char *type,
-                                     int result = kResultOK,
-                                     bool ack = false,
-                                     const std::string &data = {},
-                                     bool encode = false) const;
- SignalingMessage BuildWebRtcMessage(const std::string &to,
-                                     const std::string &session_id,
-                                     const WebRtcMessage &message) const;
-
- const std::string local_userid_;
- const UserAgent user_agent_;
-private:
- DISALLOW_COPY_AND_ASSIGN(SignalingMessageBuilder);
-};
-
 }
 
-#endif //WEBRTC_WEBRTC_MESSAGE_H_
+#endif //WEBRTC_CORE_WEBRTC_MESSAGE_H_
 ///////////////////////////////////////////////
 //这里是具体实现
-#include "webrtc/webrtc_message.h"
+#include "webrtc/core/webrtc_message.h"
 #include "base/values.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
@@ -525,6 +509,9 @@ const char kTypeHangup[] = "hangup";
 const char kTypeUnlock[] = "unlock";
 const char kTypeElevator[] = "elevator";
 const char kTypeText[] = "text";
+const char kTypePing[] = "ping";
+
+const char kTelephoneUserAgent[] = "Unknown/1.0;room/telephone/1.0";
 
 IceServer::IceServer()
     : ttl(0) {}
@@ -544,7 +531,7 @@ IceServerList::~IceServerList() = default;
 IceServerList::IceServerList(const IceServerList &) = default;
 IceServerList &IceServerList::operator=(const IceServerList &) = default;
 
-std::string IceServerList::ToString() const {
+std::string IceServerList::ToJson() const {
   base::ListValue servers;
   for (const auto &i : server_list) {
     std::unique_ptr<base::DictionaryValue> ice(new base::DictionaryValue());
@@ -648,7 +635,7 @@ bool UserAgent::Parse(const std::string &str) {
     return false;
 
   auto platform_vector = base::SplitString(v[0], "/", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
-  if (platform.size() < 2)
+  if (platform_vector.size() < 2)
     return false;
   platform = platform_vector[0];
   platform_version = platform_vector[1];
@@ -671,6 +658,9 @@ bool UserAgent::FromString(const std::string &str, UserAgent *user_agent) {
 }
 
 std::string UserAgent::ToString() const {
+  if (platform.empty() && platform_version.empty() && device_type.empty() && device_subtype.empty()
+      && device_version.empty())
+    return {};
   return base::StringPrintf("%s/%s;%s/%s/%s", platform.c_str(),
                             platform_version.c_str(),
                             device_type.c_str(),
@@ -685,6 +675,9 @@ DeviceType UserAgent::type() const {
     }
     if (base::CompareCaseInsensitiveASCII(device_subtype, "mobile") == 0) {
       return DeviceType::DeviceTypeMobile;
+    }
+    if (base::CompareCaseInsensitiveASCII(device_subtype, "telephone") == 0) {
+      return DeviceType::DeviceTypeTelephone;
     }
   } else if (base::CompareCaseInsensitiveASCII(device_type, "outdoor") == 0) {
     if (base::CompareCaseInsensitiveASCII(device_subtype, "unit") == 0) {
@@ -722,7 +715,7 @@ bool WebRtcMessage::FromString(const std::string &json, WebRtcMessage *message) 
   return true;
 }
 
-std::string WebRtcMessage::ToString() const {
+std::string WebRtcMessage::ToJson() const {
   base::DictionaryValue root;
   root.SetString("type", type);
   if (!jsep.empty()) {
@@ -736,6 +729,13 @@ std::string WebRtcMessage::ToString() const {
   std::string json;
   base::JSONWriter::Write(root, &json);
   return json;
+}
+
+std::string WebRtcMessage::ToString() const {
+  return base::StringPrintf("TYPE:%s\nJSEP:%s\nICE:%s\n",
+                            type.c_str(),
+                            jsep.c_str(),
+                            ice_server_list.ToJson().c_str());
 }
 
 CommonMessage::CommonMessage()
@@ -772,7 +772,7 @@ bool CommonMessage::FromString(const std::string &json, CommonMessage *message) 
   return true;
 }
 
-std::string CommonMessage::ToString() const {
+std::string CommonMessage::ToJson() const {
   base::DictionaryValue root;
   root.SetString("type", type);
   root.SetBoolean("ack", ack);
@@ -788,6 +788,14 @@ std::string CommonMessage::ToString() const {
   std::string json;
   base::JSONWriter::Write(root, &json);
   return json;
+}
+
+std::string CommonMessage::ToString() const {
+  return base::StringPrintf("TYPE:%s\nACK=%s\nRESULT=%d\nDATA:%s\n",
+                            type.c_str(),
+                            ack ? "true" : "false",
+                            result,
+                            data.c_str());
 }
 
 bool CommonMessage::IsIntercomMessage() const {
@@ -861,7 +869,7 @@ bool SignalingMessage::FromString(const std::string &json, SignalingMessage *mes
   return true;
 }
 
-std::string SignalingMessage::ToString() const {
+std::string SignalingMessage::ToJson() const {
   base::DictionaryValue root;
   root.SetString("from", from);
   root.SetString("to", to);
@@ -871,11 +879,11 @@ std::string SignalingMessage::ToString() const {
   std::string payload;
   if (base::CompareCaseInsensitiveASCII(type, kTypeWebRtc) == 0) {
     if (webrtc_message) {
-      payload = webrtc_message->ToString();
+      payload = webrtc_message->ToJson();
     }
   } else if (base::CompareCaseInsensitiveASCII(type, kTypeMessage) == 0) {
     if (common_message) {
-      payload = common_message->ToString();
+      payload = common_message->ToJson();
     }
   }
   if (!payload.empty()) {
@@ -897,36 +905,26 @@ std::string SignalingMessage::ToString() const {
   return json;
 }
 
-std::string SignalingMessage::ReadableString() const {
-  if (webrtc_message) {
-    return base::StringPrintf("from:%s\nto:%s\ntype:%s\nuseragent:%s\nsession:%s\ntimestamp:%s\nmessage:(%s)",
-                              from.c_str(), to.c_str(), type.c_str(), user_agent.ToString().c_str(),
-                              sessiond_id.c_str(),
-                              base::TimeToISO8601(timestamp).c_str(),
-                              webrtc_message->ToString().c_str());
-  } else if (common_message) {
-    return base::StringPrintf("from:%s\nto:%s\ntype:%s\nuseragent:%s\nsession:%s\ntimestamp:%s\nmessage:(%s)",
-                              from.c_str(), to.c_str(), type.c_str(), user_agent.ToString().c_str(),
-                              sessiond_id.c_str(),
-                              base::TimeToISO8601(timestamp).c_str(),
-                              common_message->ToString().c_str());
+std::string SignalingMessage::ToString() const {
+  std::string str = base::StringPrintf("\nFROM:%s\nTO:%s\nTYPE:%s\nUSERAGENT:%s\nSESSION:%s\nTIMESTAMP:%s",
+                                       from.c_str(), to.c_str(), type.c_str(), user_agent.ToString().c_str(),
+                                       sessiond_id.c_str(), base::TimeToISO8601(timestamp).c_str());
+  if (!OK()) {
+    base::StringAppendF(&str, "\nCODE:%d\nDESCRIPTION:%s",
+                        *status_code,
+                        status_description.has_value() ? (*status_description).c_str() : "");
   }
-  return base::StringPrintf("from:%s\nto:%s\ntype:%s\nuseragent:%s\nsession:%s\ntimestamp:%s\nmessage:(unknown type)",
-                            from.c_str(), to.c_str(), type.c_str(), user_agent.ToString().c_str(),
-                            sessiond_id.c_str(),
-                            base::TimeToISO8601(timestamp).c_str());
+  if (webrtc_message) {
+    base::StringAppendF(&str, "\nMESSAGE:%s", webrtc_message->ToString().c_str());
+  } else if (common_message) {
+    base::StringAppendF(&str, "\nMESSAGE:%s", common_message->ToString().c_str());
+  }
+  return str;
 }
 
 std::string SignalingMessage::PeerId() const {
   if (status_code) return to;
   return from;
-}
-
-bool SignalingMessage::IsAccepted() const {
-  return common_message &&
-      base::CompareCaseInsensitiveASCII(common_message->type, kTypeInvite) == 0 &&
-      common_message->ack &&
-      common_message->result == kResultOK;
 }
 
 bool SignalingMessage::OK() const {
@@ -939,6 +937,26 @@ bool SignalingMessage::IsWebRtcMessage() const {
 
 bool SignalingMessage::IsCommonMessage() const {
   return base::CompareCaseInsensitiveASCII(type, kTypeMessage) == 0;
+}
+
+bool SignalingMessage::IsValidCommonMessage() const {
+  return IsCommonMessage() && common_message;
+}
+
+bool SignalingMessage::IsValidWebRtcMessage() const {
+  return IsWebRtcMessage() && webrtc_message;
+}
+
+bool SignalingMessage::IsValidInviteMessage() const {
+  return OK() && IsValidCommonMessage() &&
+      base::CompareCaseInsensitiveASCII(common_message->type, kTypeInvite) == 0 &&
+      !common_message->ack;
+}
+
+bool SignalingMessage::IsValidInviteAckMessage() const {
+  return OK() && IsValidCommonMessage() &&
+      base::CompareCaseInsensitiveASCII(common_message->type, kTypeInvite) == 0 &&
+      common_message->ack;
 }
 
 bool SignalingMessage::IsSessionMatch(const std::string &sessionid) const {
@@ -956,6 +974,122 @@ void SignalingMessage::ClearError() {
   status_code.reset();
   status_description.reset();
 }
+
+}
+~~~
+
+# 消息发送的操作
+~~~
+头文件
+#ifndef WEBRTC_CORE_WEBRTC_MESSAGE_SENDER_H_
+#define WEBRTC_CORE_WEBRTC_MESSAGE_SENDER_H_
+
+#include <memory>
+#include <string>
+#include <set>
+#include "base/macros.h"
+#include "base/threading/thread_checker.h"
+#include "base/memory/ref_counted.h"
+#include "webrtc/core/webrtc_message.h"
+#include "webrtc/core/webrtc_interface.h"
+#include "webrtc/core/webrtc_call_state.h"
+
+namespace webrtc {
+class WebRtcMessageSender;
+
+class SignalingMessageBuilder
+    : public base::RefCountedThreadSafe<SignalingMessageBuilder> {
+public:
+ explicit SignalingMessageBuilder(const std::string &local_userid,
+                                  const UserAgent &user_agent);
+ explicit SignalingMessageBuilder(const std::string &local_userid,
+                                  const std::string &user_agent);
+ SignalingMessage BuildCommonMessage(const std::string &to,
+                                     const std::string &session_id,
+                                     const CommonMessage &message) const;
+ SignalingMessage BuildCommonMessage(const std::string &to,
+                                     const std::string &session_id,
+                                     const char *type,
+                                     int result = kResultOK,
+                                     bool ack = false,
+                                     const std::string &data = {},
+                                     bool encode = false) const;
+ SignalingMessage BuildWebRtcMessage(const std::string &to,
+                                     const std::string &session_id,
+                                     const WebRtcMessage &message) const;
+
+ const std::string local_userid_;
+ const UserAgent user_agent_;
+private:
+ friend class base::RefCountedThreadSafe<SignalingMessageBuilder>;
+ virtual ~SignalingMessageBuilder();
+ DISALLOW_COPY_AND_ASSIGN(SignalingMessageBuilder);
+};
+
+class WebRtcMessageSender {
+public:
+ class Builder {
+ public:
+  ~Builder() = default;
+  void SendCommonMessage(const char *type,
+                         int result = kResultOK,
+                         bool ack = false,
+                         const std::string &data = {},
+                         bool encode = false);
+  void SendHangUpMessage(const CallEndReason &reason);
+  void SendInviteAckMessage(int result);
+  void SendWebRtcMessage(const WebRtcMessage &message) const;
+ private:
+  friend class WebRtcMessageSender;
+  Builder(WebRtcMessageSender *sender,
+          const std::string &channel_name,
+          const std::string &to,
+          const std::string &session_id);
+  WebRtcMessageSender *sender_;
+  const std::string channel_name_;
+  const std::string to_;
+  const std::string session_id_;
+  DISALLOW_COPY_AND_ASSIGN(Builder);
+ };
+ explicit WebRtcMessageSender(const scoped_refptr<SignalingMessageBuilder> &message_builder,
+                              WebRtcInterface *webrtc_interface);
+ virtual ~WebRtcMessageSender() = default;
+ bool is_hangup_sent() const;
+ bool is_command_sent(const char *type) const;
+ scoped_refptr<SignalingMessageBuilder> message_builder() const;
+ WebRtcInterface *webrtc_interface() const;
+ Builder Get(const std::string &channel_name,
+             const std::string &to,
+             const std::string &session_id);
+ Builder Get(const WebRtcCallInfo &info);
+private:
+ void SendCommonMessage(const std::string &channel_name,
+                        const std::string &to,
+                        const std::string &session_id,
+                        const char *type,
+                        int result = kResultOK,
+                        bool ack = false,
+                        const std::string &data = {},
+                        bool encode = false);
+ void SendWebRtcMessage(const std::string &channel_name,
+                        const std::string &to,
+                        const std::string &session_id,
+                        const WebRtcMessage &message) const;
+ scoped_refptr<SignalingMessageBuilder> message_builder_;
+ WebRtcInterface *webrtc_interface_;
+ std::set<std::string> type_history_;
+ base::ThreadChecker thread_checker_;
+ DISALLOW_COPY_AND_ASSIGN(WebRtcMessageSender);
+};
+}
+
+#endif //WEBRTC_CORE_WEBRTC_MESSAGE_SENDER_H_
+///////////////////////////////////////////////
+//具体实现
+#include "webrtc/core/webrtc_message_sender.h"
+#include "base/stl_util.h"
+
+namespace webrtc {
 
 SignalingMessageBuilder::SignalingMessageBuilder(const std::string &local_userid,
                                                  const UserAgent &user_agent)
@@ -1006,136 +1140,99 @@ SignalingMessageBuilder::BuildWebRtcMessage(const std::string &to,
   return signaling_message;
 }
 
-}
-~~~
+WebRtcMessageSender::Builder::Builder(WebRtcMessageSender *sender,
+                                      const std::string &channel_name,
+                                      const std::string &to,
+                                      const std::string &session_id)
+    : sender_(sender),
+      channel_name_(channel_name),
+      to_(to),
+      session_id_(session_id) {}
 
-# 终端上的ice 服务器列表管理
-~~~
-头文件：
-#ifndef WEBRTC_WEBRTC_ICESERVER_MANAGER_H_
-#define WEBRTC_WEBRTC_ICESERVER_MANAGER_H_
-
-#include <memory>
-#include <string>
-#include "base/macros.h"
-#include "base/synchronization/lock.h"
-#include "webrtc/webrtc_config.h"
-#include "net/http/url_fetcher.h"
-
-namespace webrtc {
-
-class WebRtcIceServerRequestParameters {
-public:
- WebRtcIceServerRequestParameters();
- virtual ~WebRtcIceServerRequestParameters();
- WebRtcIceServerRequestParameters(const WebRtcIceServerRequestParameters &);
- WebRtcIceServerRequestParameters &operator=(const WebRtcIceServerRequestParameters &);
- std::string url;
- std::string auth_key;
- std::string auto_secret;
- std::vector<std::pair<std::string, std::string>> addition_header_list;
- std::string json_body;
-};
-
-class WebRtcIceServerManager {
-public:
- WebRtcIceServerManager();
- virtual ~WebRtcIceServerManager();
- void AddParameter(const std::string &channel_name, const WebRtcIceServerRequestParameters &parameters);
- void RemoveParameter(const std::string &channel_name);
- base::Optional<WebRtcIceServerRequestParameters> GetParameter(const std::string &channel_name);
- void AddIceServer(const std::string &channel_name, const IceServerList &ice_server_list);
- base::Optional<IceServerList> GetIceServer(const std::string &channel_name);
- base::Optional<brillo::http::RequestID> Request(const std::string &channel_name,
-                                                 const scoped_refptr<net::http::URLFetcher> &url_fetcher,
-                                                 net::http::URLFetcherCompletionCallback callback);
-private:
- void DeleteParameter(const std::string &channel_name);
- std::map<std::string, IceServerList> ice_list_;
- std::map<std::string, WebRtcIceServerRequestParameters> request_params_;
- base::Lock lock_;
- DISALLOW_COPY_AND_ASSIGN(WebRtcIceServerManager);
-};
-
+void WebRtcMessageSender::Builder::SendCommonMessage(const char *type,
+                                                     int result,
+                                                     bool ack,
+                                                     const std::string &data,
+                                                     bool encode) {
+  if (channel_name_.empty()) return;
+  sender_->SendCommonMessage(channel_name_, to_, session_id_,
+                             type, result, ack, data, encode);
 }
 
-#endif //WEBRTC_WEBRTC_ICESERVER_MANAGER_H_
-//////////////////////////////////////////////////
-//具体实现
-#include "webrtc/webrtc_iceserver_manager.h"
-#include "net/http/http_signature.h"
-
-namespace webrtc {
-WebRtcIceServerManager::WebRtcIceServerManager() = default;
-WebRtcIceServerManager::~WebRtcIceServerManager() = default;
-
-void WebRtcIceServerManager::AddParameter(const std::string &channel_name,
-                                          const WebRtcIceServerRequestParameters &parameters) {
-  base::AutoLock l(lock_);
-  DeleteParameter(channel_name);
-  request_params_.emplace(channel_name, parameters);
+void WebRtcMessageSender::Builder::SendHangUpMessage(const CallEndReason &reason) {
+  if (channel_name_.empty()) return;
+  sender_->SendCommonMessage(channel_name_, to_, session_id_,
+                             kTypeHangup, reason.result, false, reason.source.ToJson(), true);
 }
 
-void WebRtcIceServerManager::RemoveParameter(const std::string &channel_name) {
-  base::AutoLock l(lock_);
-  DeleteParameter(channel_name);
+void WebRtcMessageSender::Builder::SendInviteAckMessage(int result) {
+  if (channel_name_.empty()) return;
+  sender_->SendCommonMessage(channel_name_, to_, session_id_,
+                             kTypeInvite, result, true);
 }
 
-void WebRtcIceServerManager::DeleteParameter(const std::string &channel_name) {
-  auto iter = request_params_.find(channel_name);
-  if (iter != request_params_.end()) {
-    request_params_.erase(iter);
-  }
+void WebRtcMessageSender::Builder::SendWebRtcMessage(const WebRtcMessage &message) const {
+  if (channel_name_.empty()) return;
+  sender_->SendWebRtcMessage(channel_name_, to_, session_id_, message);
 }
 
-base::Optional<WebRtcIceServerRequestParameters>
-WebRtcIceServerManager::GetParameter(const std::string &channel_name) {
-  base::AutoLock l(lock_);
-  auto iter = request_params_.find(channel_name);
-  if (iter == request_params_.end())
-    return base::nullopt;
-  return base::make_optional(iter->second);
+WebRtcMessageSender::WebRtcMessageSender(const scoped_refptr<SignalingMessageBuilder> &message_builder,
+                                         WebRtcInterface *webrtc_interface)
+    : message_builder_(message_builder),
+      webrtc_interface_(webrtc_interface) {
+  thread_checker_.DetachFromThread();
 }
 
-void WebRtcIceServerManager::AddIceServer(const std::string &channel_name, const IceServerList &ice_server_list) {
-  base::AutoLock l(lock_);
-  auto iter = ice_list_.find(channel_name);
-  if (iter != ice_list_.end()) {
-    ice_list_.erase(iter);
-  }
-  ice_list_.emplace(channel_name, ice_server_list);
+bool WebRtcMessageSender::is_hangup_sent() const {
+  return is_command_sent(kTypeHangup);
 }
 
-base::Optional<IceServerList> WebRtcIceServerManager::GetIceServer(const std::string &channel_name) {
-  base::AutoLock l(lock_);
-  auto iter = ice_list_.find(channel_name);
-  if (iter == ice_list_.end())
-    return base::nullopt;
-
-  if (iter->second.IsExpired()) {
-    ice_list_.erase(iter);
-    return base::nullopt;
-  }
-  return base::make_optional(iter->second);
+bool WebRtcMessageSender::is_command_sent(const char *type) const {
+  DCHECK(thread_checker_.CalledOnValidThread());
+  return base::ContainsKey(type_history_, type);
 }
 
-base::Optional<brillo::http::RequestID>
-WebRtcIceServerManager::Request(const std::string &channel_name,
-                                const scoped_refptr<net::http::URLFetcher> &url_fetcher,
-                                net::http::URLFetcherCompletionCallback callback) {
-  base::Optional<WebRtcIceServerRequestParameters> params = GetParameter(channel_name);
-  if (!params) {
-    return base::nullopt;
-  }
-  auto headers =
-      net::http::CreateGeniusHttpSignatureHeader(params->auth_key, params->auto_secret,
-                                                 params->addition_header_list);
-  auto id = url_fetcher->PostJson(FROM_HERE,
-                                  params->url,
-                                  params->json_body,
-                                  headers,
-                                  std::move(callback));
-  return base::make_optional(id);
+scoped_refptr<SignalingMessageBuilder>
+WebRtcMessageSender::message_builder() const {
+  return message_builder_;
+}
+
+WebRtcInterface *WebRtcMessageSender::webrtc_interface() const {
+  return webrtc_interface_;
+}
+
+WebRtcMessageSender::Builder WebRtcMessageSender::Get(const std::string &channel_name,
+                                                      const std::string &to,
+                                                      const std::string &session_id) {
+  return {this, channel_name, to, session_id};
+}
+
+WebRtcMessageSender::Builder WebRtcMessageSender::Get(const WebRtcCallInfo &info) {
+  return {this, info.channel_name, info.peer_userid, info.session_id};
+}
+
+void WebRtcMessageSender::SendCommonMessage(const std::string &channel_name,
+                                            const std::string &to,
+                                            const std::string &session_id,
+                                            const char *type,
+                                            int result,
+                                            bool ack,
+                                            const std::string &data,
+                                            bool encode) {
+  DCHECK(thread_checker_.CalledOnValidThread());
+  type_history_.emplace(type);
+  auto message = message_builder_->BuildCommonMessage(to, session_id, type, result, ack, data, encode);
+  webrtc_interface_->OnWebRtcCallSignalingMessageToPeer(channel_name, message);
+}
+
+void WebRtcMessageSender::SendWebRtcMessage(const std::string &channel_name,
+                                            const std::string &to,
+                                            const std::string &session_id,
+                                            const WebRtcMessage &message) const {
+  auto signaling_message
+      = message_builder_->BuildWebRtcMessage(to, session_id, message);
+  webrtc_interface_->OnWebRtcCallSignalingMessageToPeer(channel_name, signaling_message);
 }
 }
+
 ~~~
