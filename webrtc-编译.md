@@ -559,3 +559,20 @@ gn gen out/Release --args='target_os="android" target_cpu="arm64"
  rtc_enable_android_aaudio=true  
  rtc_include_internal_audio_device=true'
 ~~~
+
+# android编译完整包
+~~~
+具体参考：https://www.jianshu.com/p/9456f45e9f91
+debug版本：
+arm64: gn gen out/Debug --args='target_os="android" target_cpu="arm64" is_debug=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true'
+armv7: gn gen out/Debug --args='target_os="android" target_cpu="arm" is_debug=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_optionally_use_neon=true 
+ arm_use_neon=true '
+
+release:
+arm64: gn gen out/Release--args='target_os="android" target_cpu="arm64" is_debug=false strip_debug_info=true 
+ rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true'
+armv7: gn gen out/Debug --args='target_os="android" target_cpu="arm" is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_optionally_use_neon=true 
+ arm_use_neon=true '
+
+
+~~~
