@@ -1,6 +1,8 @@
 # 概要
 我们用容器部署，redis作为认证数据库
 首先部署docker和docker-compose
+双公网ip没有配置成功，网络也说是webrtc不需要双ip
+
 # 生成密钥
 ~~~
 openssl req -x509 -newkey rsa:2048 -keyout /build/coturn/ssl/turn_server_pkey.pem -out /build/coturn/ssl/turn_server_cert.pem -days 99999 -nodes
