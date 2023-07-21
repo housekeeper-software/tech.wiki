@@ -571,12 +571,11 @@ armv7: gn gen out/Debug --args='target_os="android" target_cpu="arm" is_debug=tr
 release:
 arm64: gn gen out/Release--args='target_os="android" target_cpu="arm64" is_debug=false strip_debug_info=true 
  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true'
-armv7: gn gen out/Release --args='target_os="android" target_cpu="arm" is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_optionally_use_neon=true 
- arm_use_neon=true '
+armv7: gn gen out/Release --args='target_os="android" target_cpu="arm" is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_use_neon=true '
 ~~~
 
 # Android编译 aar
 ~~~
 build_aar.py 位于： \src\tools_webrtc\android
-./build_aar.py --arch armeabi-v7a arm64-v8a --extra-gn-args='is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_optionally_use_neon=true  arm_use_neon=true'
+./build_aar.py --arch armeabi-v7a arm64-v8a --extra-gn-args='is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_use_neon=true'
 ~~~
