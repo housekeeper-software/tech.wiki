@@ -571,7 +571,7 @@ armv7: gn gen out/Debug --args='target_os="android" target_cpu="arm" is_debug=tr
 release:
 arm64: gn gen out/Release--args='target_os="android" target_cpu="arm64" is_debug=false strip_debug_info=true 
  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true'
-armv7: gn gen out/Debug --args='target_os="android" target_cpu="arm" is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_optionally_use_neon=true 
+armv7: gn gen out/Release --args='target_os="android" target_cpu="arm" is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_optionally_use_neon=true 
  arm_use_neon=true '
 
 
