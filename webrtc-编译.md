@@ -576,6 +576,10 @@ armv7: gn gen out/Release --args='target_os="android" target_cpu="arm" is_debug=
 
 # Android编译 aar
 ~~~
+https://blog.jianchihu.net/webrtc-android-native-code-build-error.html
+得切到WebRTC源码/src目录下执行
+
 build_aar.py 位于： \src\tools_webrtc\android
-./build_aar.py --arch armeabi-v7a arm64-v8a --extra-gn-args='is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_use_neon=true'
+./tools_webrtc/android/build_aar.py --build-dir out --arch "armeabi-v7a" "arm64-v8a" --extra-gn-args='is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome"   proprietary_codecs=true arm_use_neon=true'
+
 ~~~
