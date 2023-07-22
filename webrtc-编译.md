@@ -582,6 +582,6 @@ https://blog.jianchihu.net/webrtc-android-native-code-build-error.html
 得切到WebRTC源码/src目录下执行
 
 build_aar.py 位于： \src\tools_webrtc\android
-./tools_webrtc/android/build_aar.py --output "libwebrtc-m88.aar" --build-dir out --arch "armeabi-v7a" "arm64-v8a" --extra-gn-args='is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome" proprietary_codecs=true treat_warnings_as_errors=false'
+./tools_webrtc/android/build_aar.py --output "libwebrtc-m88.aar" --build-dir out --arch "armeabi-v7a" "arm64-v8a" --extra-gn-args 'is_debug=false strip_debug_info=true  rtc_use_h264=true ffmpeg_branding="Chrome" proprietary_codecs=true treat_warnings_as_errors=false'
 
 ~~~
