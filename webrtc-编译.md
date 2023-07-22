@@ -577,6 +577,8 @@ armv7: gn gen out/Release --args='target_os="android" target_cpu="arm" is_debug=
 # Android编译 aar
 ~~~
 https://blog.jianchihu.net/webrtc-android-native-code-build-error.html
+注意，还有一个ffmpeg openh264 license的问题要解决
+
 得切到WebRTC源码/src目录下执行
 
 build_aar.py 位于： \src\tools_webrtc\android
