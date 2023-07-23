@@ -332,7 +332,7 @@ static jlong JNI_LibH264Decoder_CreateDecoder(JNIEnv* jni) {
   }
 ~~~
 
-# 完整的 BUILD.gn
+# 完整的 BUILD.gn(但凡出现 h264的地方基本上都是修改的地方)
 ~~~
 # Copyright (c) 2016 The WebRTC project authors. All Rights Reserved.
 #
