@@ -72,3 +72,8 @@ app.json 中可以修改 shadow的工作目录:  "workspace":"/data/webrtc/jingx
 最终app被安装到 /outdoor/app目录下，此目录下只有一个res子目录，其他的二进制都在app根目录下，这点与以往的不同。   
 shadow的目录如同以往的位置一样 /data/jingxi目录下即可 
 
+# 获取编译版本
+dist/rv1109_webrtc/dist 取最新版本即可，  
+解压之后，记得把版本号 touch 2.000xxx >> version
+version 位于 app根目录
+
