@@ -2,35 +2,35 @@
 ~~~
 {
    "interface":"eth0", #主网卡接口名称，一般设备上只有一个网卡,ifconfig看下
-   "workspace":"/data/webrtc/jingxi", //影子文件目录，此目录必须可写
-   "scheme":"webrtc_outdoor", //用于升级定义的命令空间，正式版应该是 linux
-   "disableFaceRecognition":false, //是否禁用人脸识别，如果禁用，人脸识别引擎不会启动
-   "autoReboot":"2,0-5", //设备自动重启规则，2表示2天重启一次，0-5：表示在0点到5点之间随机找个时间启动，每次都不固定，减少服务器的并发压力  
-   "screenOffDelay":60, //灭屏时间，虽然此设备没有屏幕，但需要设置，时间合适，讲关闭摄像头和灯光
-   "externalServiceTimeout":300 //外部服务(extservice)定时重启，单位为分钟，一般不需要改
+   "workspace":"/data/webrtc/jingxi", #影子文件目录，此目录必须可写
+   "scheme":"webrtc_outdoor", #用于升级定义的命令空间，正式版应该是 linux
+   "disableFaceRecognition":false, #是否禁用人脸识别，如果禁用，人脸识别引擎不会启动,虹软引擎可以全部删除，因为我们是动态加载
+   "autoReboot":"2,0-5", #设备自动重启规则，2表示2天重启一次，0-5：表示在0点到5点之间随机找个时间启动，每次都不固定，减少服务器的并发压力  
+   "screenOffDelay":60, #灭屏时间，虽然此设备没有屏幕，但需要设置，时间合适，讲关闭摄像头和灯光
+   "externalServiceTimeout":300 #外部服务(extservice)定时重启，单位为分钟，一般不需要改
 }
 ~~~
 
 # device.json
 ~~~
 {
-   "camera":[
+   "camera":[  #这里定义设备中全部的camera，参数由设备固件决定，如果单射，去掉IR即可
       {
-         "camera_id":1,
-         "name":"RGB",
-         "vi_dev_name":"rkispp_scale0",
-         "rotation":90,
-         "fps":30,
-         "channel_id":0,
-         "buf_cnt":2,
-         "capture_size":"1280,720",
-         "iq_file_dir":"/etc/iqfiles"
+         "camera_id":1, #rgb camrea编号
+         "name":"RGB", #rgb camera名称，必须叫这个名字
+         "vi_dev_name":"rkispp_scale0", #驱动名称
+         "rotation":90, #rgb摄像头需要旋转90度，这个是硬件参数决定的
+         "fps":30, #帧率 
+         "channel_id":0, #设备通道编号，rkmedia所需
+         "buf_cnt":2, #硬件缓冲区个数
+         "capture_size":"1280,720", #我们使用的分辨率，这个是设备呈现的分辨率，因为我们是竖屏，还需要旋转
+         "iq_file_dir":"/etc/iqfiles" #camera的3a配置文件
       },
       {
-         "camera_id":0,
-         "name":"IR",
+         "camera_id":0, #ir摄像头编号
+         "name":"IR", #必须叫这个名字
          "vi_dev_name":"rkispp_scale0",
-         "rotation":270,
+         "rotation":270, #需要旋转270度
          "fps":30,
          "channel_id":1,
          "buf_cnt":2,
@@ -38,27 +38,204 @@
          "iq_file_dir":"/etc/iqfiles"
       }
    ],
-   "encoder":{
-      "coded_size":"480,860",
-      "fps":25
+   "encoder":{ #视频编码基本参数，用于webrtc视频通话
+      "coded_size":"480,860", #编码分辨率
+      "fps":25 #编码帧率
    },
-   "display":{
+   "display":{ #屏幕显示参数，这个设备没有也无所谓
       "vo_dev_name":"/dev/dri/card0",
       "display_size":"800,1280"
    },
-   "qrcode":{
-      "qr_code_interval":500,
-      "crop_rect":"0,0,1280,720",
-      "target_size":"544,960",
-      "authedExpiredTime":120,
-      "unAuthedExpiredTime":60,
-      "miniRepeatTime":2
+   "qrcode":{ #二维码识别参数
+      "qr_code_interval":500, #每隔500毫秒识别一帧图像，图像来自rgb摄像头
+      "crop_rect":"0,0,1280,720", #先对来自摄像头的图像进行剪裁，这个是剪裁区域定义，可以直接给摄像头的大小
+      "target_size":"544,960", #对经过剪裁的图像进行缩放到这个尺寸，减小识别的CPU占用，提高效率
+      "authedExpiredTime":120, #二维码识别成功之后就会缓存起来，这里设置缓存过期时间，秒单位
+      "unAuthedExpiredTime":60, #未识别成功的过期时间
+      "miniRepeatTime":2 #对于相同的二维码，报告给用户的间隔，意思是对于相同的二维码，每2秒钟报告一次
    },
-   "mp4":{
-      "rcMode":"VBR",
-      "gop":300,
-      "bitrateFactor":3.0,
-      "computeBitrate":false
+   "mp4":{ #移动侦测录制视频的参数 
+      "rcMode":"VBR", #编码方式，动态比特率编码
+      "gop":300, #关键帧间隔，300帧一个关键帧
+      "bitrateFactor":3.0, #比特率因子，这个是RK编码器参数
+      "computeBitrate":false #完成之后是否计算比特率，计算比特率比较耗时，尤其文件比较大的时候
    }
 }
+~~~
+
+# face.json
+~~~
+{
+   "face":{ #定义人脸识别各种参数
+      "arcsoft_conf":"/oem/jingxi/arcsoft", #虹软的配置，包含激活文件所在位置，这个不用改
+      "feature_mask":"ASF_NONE|ASF_MASKDETECT", #检测哪些特征，我们只检测一个口罩即可
+      "video_scale":16, 
+      "image_scale":32,
+      "max_face_num":4, #最多同一个画面只能有不超过4张人脸，超过将不会检测，这个是虹软引擎的特征
+      "max_buffer":2, #用于图像拷贝的硬件缓冲区大小
+      "orient_priority":"ASF_OP_ALL_OUT", #全角度
+      "confidence_threshold":0.8, #最低可信度
+      "rgb_liveness_threshold":0.5, #rgb活体的阈值
+      "ir_liveness_threshold":0.7, #ir活体的阈值
+      "compare_model":"ASF_LIFE_PHOTO", #对比模式
+      "min_face_area":2500 #人脸最小的面积，低于这个面积不会被识别
+   }
+}
+~~~
+
+# http_server.json
+~~~
+{ #定义本地http服务的参数
+   "protocol_handlers":[
+      {
+         "name":"http",
+         "port":8080, #侦听在8080端口
+         "use_tls":false #不适用tls
+      }
+   ],
+   "use_debug":true,
+   "log_directory":"/tmp"
+}
+~~~ 
+
+# mqtt.json
+~~~
+{ #定义mqtt的一些基本参数 
+   "mqtt":{
+      "sendWhileDisconnected":true,#是否发送遗愿消息
+      "cleanSession":true, 
+      "subscribeQOS":1, #订阅 qos定义
+      "publishQOS":1  #发布 qos定义
+   }
+}
+~~~
+
+# perpheral.json
+~~~
+{ #设备外设定义
+   "antiTamper":{ #防拆传感器
+      "dev":"/dev/at_adc",
+      "threshold":900,
+      "interval":100
+   },
+   "relay":{ #开门io接口
+      "dev":"/dev/relay",
+      "level":0
+   },
+   "watchdog":{ #看门狗配置
+      "dev":"/dev/watchdog",
+      "timeout":0,
+      "interval":30
+   },
+   "human":{ #人体传感器配置，这是目前室外机的配置，不是小门铃的配置
+      "delay":10
+   },
+   "rs485":{ #485，目前没有用到
+      "dev":"/dev/ttyS4:115200",
+      "dir":"/dev/rs485_dir",
+      "write_level":1,
+      "delay":20
+   },
+   "button":[ #小门铃按键的IO口
+      {
+         "dev":"/dev/doorbell",
+         "level":0
+      }
+   ],
+   "light":[ #小门铃的所有灯光IO口
+      {
+         "name":"rgb", #rgb补光灯
+         "dev":"/dev/rgb_led",
+         "maxValue":255,
+         "defValue":1.0
+      },
+      {
+         "name":"ir", #ir补光灯
+         "dev":"/dev/ir_led",
+         "maxValue":255,
+         "defValue":1.0
+      },
+      {
+         "name":"number", #门牌号背景灯
+         "dev":"/dev/key_led2",
+         "maxValue":255,
+         "defValue":1.0
+      },
+      {
+         "name":"button", #按键背景灯
+         "dev":"/dev/key_led1",
+         "maxValue":255,
+         "defValue":1.0
+      }
+   ],
+   "gpio":[ #这是gpio口的配置
+      {
+         "name":"human", #人体传感器，这是老款设备的配置，门铃可能会不同
+         "listen":true,
+         "pin":7,
+         "edge":"both",
+         "active":"",
+         "dir":"in",
+         "level":1
+      }
+   ]
+}
+~~~
+
+# push.json
+~~~
+[ #这是门口机推送呼叫请求的配置，目前还没用到
+   {
+      "name":"invite",
+      "lang":"zh-cn",
+      "pushType":"NOTICE",
+      "deviceType":"ALL",
+      "target":"TAG",
+      "targetValue":"push_%s", #这是移动端需要注册的推送tag，我们是按照tag推送，规则是push_${FID}
+      "title":"访客呼叫",
+      "body":"门口有访客呼叫您",
+      "isProduct":false,
+      "storeOffline":true,
+      "expireTime":60
+   }
+]
+
+~~~
+
+# ssdp.json
+~~~
+{ #这是自动发现的配置 
+	"host":"239.255.255.250:1900", #组播地址，这是ssdp标准的组播地址，在这个地址上不光会收到我们的包，也会收到其他设备的包，比如chrome浏览器的包
+	"groupInterface":"eth0", #组播绑定的接口
+	"nt":"urn:genius-intercom:device:outdoor", #表明我方是室外机 
+	"st":"urn:genius-intercom:device:room", #表明是寻找室内机
+	"productName":"Villa-Intercom-Outdoor",
+	"enableLoopback":false,
+	"httpPort":8080,  #本地http服务器的端口
+	"sipPort":5080, #本地sip的端口
+	"maxAge":60, #超时为1分钟
+	"ttl":4 #包的生命周期，就是最多被路由器转发几次
+}
+~~~
+
+# webrtc.json
+~~~
+{ #webrtc的基本配置，基本上是不需要修改的
+   "audioLabel":"audio",
+   "videoLabel":"video",
+   "audioFastAccelerate":false, #如果要送检，可能需要把这个设置为true，进一步减少音频延迟
+   "portRange":"50000,55000",
+   "initializeMute":true, #初始时静音，这是针对对讲的定制，先传音视频，但为了防止对方听到声音，先静音，等到接听之后，再使能声音
+   "ice_transport_type":"All", #用于调试，可以选择只使用中转等等，可以参考webrtc规范
+   "video_direction":"sendonly", #视频方向，对于室外机，sendonly表示只发不收，室内机相反，应该是 recvonly
+   "echo_cancellation":true, #使能回音消除 
+   "auto_gain_control":true, #使能自动增益
+   "noise_suppression":true, #使能噪音抑制
+   "highpass_filter":true, #使能高通滤波
+   "typing_detection":false, #使能打字检测，我们需要关闭此选项，和电话数字按键音会有冲突
+   "experimental_agc":false, 
+   "experimental_ns":true, #启用体验版的噪音抑制
+   "residual_echo_detector":true  #残留回声消除
+}
+
 ~~~
