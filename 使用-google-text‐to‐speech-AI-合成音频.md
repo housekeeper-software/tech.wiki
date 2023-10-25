@@ -14,7 +14,7 @@ https://www.ipvoid.com/base64-to-mp3/
 5. audio device profile: Small home speaker
 6. 可以调整语速，稍快点可以选择 1.07
 7. 右键打开 "检查", 在右侧选择网络，录制
-8. 如何文本，点击speech
+8. 输入文本，点击speech
 9. 播放完成之后，在右侧找 proxy?开头的日志，复制"audioContent"后面的base64
 10. https://www.ipvoid.com/base64-to-mp3/，复制进去下载mp3接口
 ~~~
