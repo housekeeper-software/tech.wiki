@@ -1,3 +1,5 @@
+# 来自华为论坛
+~~~
 [数据库] mongdb客户端驱动安装参考【arm】
 发表于 2020-02-28 11:28:382772查看
 1 安装mongdb-c-driver
@@ -139,3 +141,45 @@ has been installed.
 安装libmongc驱动，获取源码执行cmake -DENABLE_AUTOMATIC_INIT_AND_CLEANUP=OFF ..后，还需要执行make && make install 进行安装，然后再编译mongo-cxx-driver即可。
 
 回复于2020-02-28 14:21:31
+~~~
+
+# 补充
+~~~
+mongoc driver 还要编译 openssl
+否则连不上阿里 mongodb
+
+#!/bin/bash
+
+set -x
+set -u
+
+
+export CC="gcc"
+export CXX="g++"
+
+OPENSSLDIR=$1
+
+PREFIX=${PWD}/build
+
+VER=mongo-c-driver-1.13.1
+rm -rf $VER
+mkdir $VER
+tar zxvf $VER.tar.gz
+
+rm -rf compile
+mkdir compile
+
+cd compile
+
+cmake 	-DCMAKE_BUILD_TYPE=Release \
+	-DENABLE_AUTOMATIC_INIT_AND_CLEANUP=OFF \
+	-DMONGOC_ENABLE_CRYPTO=ON \
+	-DMONGOC_ENABLE_SSL=ON \
+	-DENABLE_SSL=OPENSSL \
+	-DOPENSSL_ROOT_DIR="$OPENSSLDIR/x86_64" \
+	-DCMAKE_INSTALL_PREFIX=$PREFIX/x86_64 \
+	-DCMAKE_FIND_ROOT_PATH=$PREFIX/x86_64 \
+	../$VER
+
+make -j8 && make install
+~~~
