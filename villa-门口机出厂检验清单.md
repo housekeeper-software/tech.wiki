@@ -18,7 +18,7 @@
 3.打包，位于 webrtc_villa/webrtc_villa_release_package, 选择 official 
 4.最终的软件包在 \\10.10.10.54\dist\rv1109_webrtc\release\webrtc_villa_app_2.0.0.xxxxx.tar.gz
 严禁修改后面的数字，这个是版本号。
-将软件包提供给ODM，封装固件过程中，需要在 /outdoor/app/目录下生成 version文件。
+将软件包提供给ODM，封装固件过程中，需要在 /outdoor/app/目录下生成 version文件。缺少这个版本文件将导致从服务器下载相同的版本，浪费流量
 version文件只有一行： 2.0.0.xxxxx,不可以添加其他任何字符。
 正常软件包大小 61 MB多一点，太大或者太小就应该是错误的。
 ~~~
