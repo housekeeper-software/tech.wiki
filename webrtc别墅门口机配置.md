@@ -224,22 +224,37 @@
 
 # webrtc.json
 ~~~
-{ #webrtc的基本配置，基本上是不需要修改的
+{
    "audioLabel":"audio",
    "videoLabel":"video",
-   "audioFastAccelerate":false, #如果要送检，可能需要把这个设置为true，进一步减少音频延迟
    "portRange":"50000,55000",
-   "initializeMute":true, #初始时静音，这是针对对讲的定制，先传音视频，但为了防止对方听到声音，先静音，等到接听之后，再使能声音
-   "ice_transport_type":"All", #用于调试，可以选择只使用中转等等，可以参考webrtc规范
-   "video_direction":"sendonly", #视频方向，对于室外机，sendonly表示只发不收，室内机相反，应该是 recvonly
-   "echo_cancellation":true, #使能回音消除 
-   "auto_gain_control":true, #使能自动增益
-   "noise_suppression":true, #使能噪音抑制
-   "highpass_filter":true, #使能高通滤波
-   "typing_detection":false, #使能打字检测，我们需要关闭此选项，和电话数字按键音会有冲突
-   "experimental_agc":false, 
-   "experimental_ns":true, #启用体验版的噪音抑制
-   "residual_echo_detector":true  #残留回声消除
+   "initializeMute":true,  #呼叫未接通时静音
+   "ice_transport_type":"All", #ice模式，这里可以修改为 None：不使用ICE，Relay:表示只走中转, NoHost:不走点对点
+   "video_direction":"sendonly", #室外机只发送视频
+   "webrtc_audio":{  #webrtc通过的语音处理参数
+      "echo_cancellation":true,
+      "auto_gain_control":true,
+      "noise_suppression":true,
+      "highpass_filter":true,
+      "typing_detection":true,
+      "experimental_agc":false,
+      "experimental_ns":true,
+      "residual_echo_detector":true,
+      "audio_jitter_buffer_max_packets":200,
+      "audio_jitter_buffer_fast_accelerate":true,
+      "audio_jitter_buffer_min_delay_ms":0,
+      "audio_jitter_buffer_enable_rtx_handling":false
+   },
+   "voip_audio":{ #电话的语音处理参数
+      "echo_cancellation":true,
+      "auto_gain_control":true,
+      "noise_suppression":true,
+      "highpass_filter":true,
+      "typing_detection":false,
+      "experimental_agc":false,
+      "experimental_ns":true,
+      "residual_echo_detector":true
+   }
 }
 
 ~~~
