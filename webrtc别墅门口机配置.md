@@ -2,7 +2,7 @@
 ~~~
 {
    "interface":"eth0", #主网卡接口名称，一般设备上只有一个网卡,ifconfig看下
-   "workspace":"/data/webrtc/jingxi", #影子文件目录，此目录必须可写
+   "workspace":"/data/jingxi", #影子文件目录，此目录必须可写
    "scheme":"webrtc_outdoor", #用于升级定义的命令空间，正式版应该是 linux
    "disableFaceRecognition":false, #是否禁用人脸识别，如果禁用，人脸识别引擎不会启动,虹软引擎可以全部删除，因为我们是动态加载
    "autoReboot":"2,0-5", #设备自动重启规则，2表示2天重启一次，0-5：表示在0点到5点之间随机找个时间启动，每次都不固定，减少服务器的并发压力  
