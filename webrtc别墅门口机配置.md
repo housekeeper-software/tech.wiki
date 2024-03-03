@@ -71,21 +71,77 @@
 # face.json
 ~~~
 {
-   "face":{ #定义人脸识别各种参数
-      "arcsoft_conf":"/oem/jingxi/arcsoft", #虹软的配置，包含激活文件所在位置，这个不用改
-      "feature_mask":"ASF_NONE|ASF_MASKDETECT", #检测哪些特征，我们只检测一个口罩即可
-      "video_scale":16, 
-      "image_scale":32,
-      "max_face_num":4, #最多同一个画面只能有不超过4张人脸，超过将不会检测，这个是虹软引擎的特征
-      "max_buffer":2, #用于图像拷贝的硬件缓冲区大小
-      "orient_priority":"ASF_OP_ALL_OUT", #全角度
-      "confidence_threshold":0.8, #最低可信度
-      "rgb_liveness_threshold":0.5, #rgb活体的阈值
-      "ir_liveness_threshold":0.7, #ir活体的阈值
-      "compare_model":"ASF_LIFE_PHOTO", #对比模式
-      "min_face_area":2500 #人脸最小的面积，低于这个面积不会被识别
+   "face":{
+      "max_buffer":4,
+      "feature_mask":"",
+      "detect_threshold":0.3,
+      "postfilter_threshold":0.5,
+      "sreen_attack_thr":0.6,
+      "confidence_threshold":70,
+      "compare_threshold":60,
+      "ir_liveness_threshold":0.9,
+      "rgb_liveness_threshold":0.65,
+      "min_face_height":100, #人脸最小高度，这些参数可以控制灵敏度
+      "face_within_thr":0.75, #人脸面积占比
+      "offset":"1.00, 133.01, 1.00, 11.95, 0.4",  #双目偏差参数
+      "pose_blur":{  #俯仰角
+         "yaw":10,
+         "pitch":10,
+         "blur":0.8
+      },
+      "model":[
+         {
+            "name":"anchor_path",
+            "path":"rv1109_anchor_A_encrypt.bin"
+         },
+         {
+            "name":"detect_model",
+            "path":"rv1109_detect_F2_encrypt.bin"
+         },
+         {
+            "name":"postfilter_model",
+            "path":"rv1109_postfilter_E_encrypt.bin"
+         },
+         {
+            "name":"poseblur_model",
+            "path":"rv1109_poseblur_A_encrypt.bin"
+         },
+         {
+            "name":"refine_model",
+            "path":"rv1109_landmark_A_encrypt.bin"
+         },
+         {
+            "name":"liveness_bgr_model",
+            "path":"rv1109_live_rgb_A_encrypt.bin"
+         },
+         {
+            "name":"liveness_bgrir_model",
+            "path":"rv1109_live_rgbir_B_encrypt.bin"
+         },
+         {
+            "name":"age_gender_model",
+            "path":"rv1109_age_gender_A_encrypt.bin"
+         },
+         {
+            "name":"rc_model",
+            "path":"rv1109_rc_attr_E_encrypt.bin"
+         },
+         {
+            "name":"occl_model",
+            "path":"rv1109_occlusion_A.bin"
+         },
+         {
+            "name":"feature_model",
+            "path":"rv1109_feat_Aries_encrypt.bin"
+         },
+         {
+            "name":"liveness_feat_model",
+            "path":"rv1109_liveness_feat_A.bin"
+         }
+      ]
    }
 }
+
 ~~~
 
 # http_server.json
