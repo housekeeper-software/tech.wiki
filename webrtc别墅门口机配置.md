@@ -19,7 +19,7 @@
          "camera_id":1, #rgb camrea编号
          "name":"RGB", #rgb camera名称，必须叫这个名字
          "vi_dev_name":"rkispp_scale0", #驱动名称
-         "rotation":90, #rgb摄像头需要旋转90度，这个是硬件参数决定的
+         "rotation":270, #rgb摄像头需要旋转270度，这个是硬件参数决定的
          "fps":30, #帧率 
          "channel_id":0, #设备通道编号，rkmedia所需
          "buf_cnt":2, #硬件缓冲区个数
@@ -30,7 +30,7 @@
          "camera_id":0, #ir摄像头编号
          "name":"IR", #必须叫这个名字
          "vi_dev_name":"rkispp_scale0",
-         "rotation":270, #需要旋转270度
+         "rotation":90, #需要旋转90度
          "fps":30,
          "channel_id":1,
          "buf_cnt":2,
@@ -39,8 +39,12 @@
       }
    ],
    "encoder":{ #视频编码基本参数，用于webrtc视频通话
-      "coded_size":"480,860", #编码分辨率
-      "fps":25 #编码帧率
+      "crop":"0,0,960,720", #摄像头视频剪裁区域，宽高必须为16的倍数
+      "coded_size":"480,640", #编码分辨率
+      "miniFPS":20,
+      "maxFPS":25
+      "miniFPS":20, #未接通的时候视频帧率
+      "maxFPS":25  #接通之后的视频帧率
    },
    "display":{ #屏幕显示参数，这个设备没有也无所谓
       "vo_dev_name":"/dev/dri/card0",
@@ -55,10 +59,13 @@
       "miniRepeatTime":2 #对于相同的二维码，报告给用户的间隔，意思是对于相同的二维码，每2秒钟报告一次
    },
    "mp4":{ #移动侦测录制视频的参数 
-      "rcMode":"VBR", #编码方式，动态比特率编码
-      "gop":300, #关键帧间隔，300帧一个关键帧
-      "bitrateFactor":3.0, #比特率因子，这个是RK编码器参数
-      "computeBitrate":false #完成之后是否计算比特率，计算比特率比较耗时，尤其文件比较大的时候
+      "codec":"H264",  #编码格式为H264
+      "rcMode":"VBR", #码率控制为动态码率
+      "profile":66,  #h264编码参数
+      "level":31,  #h264编码参数
+      "rcQuality":"Higher", #编码质量控制
+      "keyFrameInterval":10000, #关键帧间隔，毫秒为单位，目前配置为10秒输出一个关键帧
+      "bitrateFactor":2.0 #比特率控制因子，
    }
 }
 ~~~
@@ -102,10 +109,9 @@
 ~~~
 { #定义mqtt的一些基本参数 
    "mqtt":{
-      "sendWhileDisconnected":true,#是否发送遗愿消息
-      "cleanSession":true, 
-      "subscribeQOS":1, #订阅 qos定义
-      "publishQOS":1  #发布 qos定义
+      "sendWhileDisconnected":false,
+      "cleanSession":true,  #不能改，目前来说
+      "keepAliveInterval":20 #mqtt心跳周期，20秒
    }
 }
 ~~~
@@ -172,7 +178,7 @@
       {
          "name":"human", #人体传感器，这是老款设备的配置，门铃可能会不同
          "listen":true,
-         "pin":7,
+         "pin":117,
          "edge":"both",
          "active":"",
          "dir":"in",
@@ -194,7 +200,7 @@
       "targetValue":"push_%s", #这是移动端需要注册的推送tag，我们是按照tag推送，规则是push_${FID}
       "title":"访客呼叫",
       "body":"门口有访客呼叫您",
-      "isProduct":false,
+      "isProduct":true,
       "storeOffline":true,
       "expireTime":60
    }
