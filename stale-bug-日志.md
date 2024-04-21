@@ -21,3 +21,8 @@ else if (state == SipCallIncomingRinging) {
       dict->SetString("remoteContact", call->op->remote_contact);
     }
 ~~~
+
+~~~
+这句话必须注释
+rtp_config.packetizer_mode = ParseH264PacketizationMode(i.fmtp);
+~~~
