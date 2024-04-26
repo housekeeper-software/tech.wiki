@@ -69,3 +69,14 @@ onReleaseVideoDecoder，销毁解码器
 4.isP2pcall，是否是点对点呼叫，如果是的话，则需要设置 localAddress, peerAdress，local可以不设置，但至少要设置peeraddrss，这关乎到sdp
 5.如果需要支持ICE协议，则初始化 IceConfig
 ~~~
+
+# H264 ProfileLevel
+~~~
+createH264()需要三个参数
+1.打包模式，NonInterleaved即可
+2.profile_level_id，主要根据编码器设置设置
+  具体可以看以下两个网页：
+  https://github.com/DrKLO/Telegram/blob/master/TMessagesProj/src/main/java/com/google/android/exoplayer2/mediacodec/MediaCodecUtil.java
+https://webrtc.googlesource.com/src/+/refs/heads/lkgr/api/video_codecs/h264_profile_level_id.cc
+3.sprop_parameter_sets:一般不用设置，就是通过sdp将编码的sps和pps告诉对方，我们一般包含在rtp包关键帧里
+~~~
