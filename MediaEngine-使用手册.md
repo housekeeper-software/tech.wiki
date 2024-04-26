@@ -1,0 +1,71 @@
+# 简介
+MediaEngine包含SIP信令和媒体传输两个部分，二者之间完全独立，可以单独使用。
+对于信令，可以替换为其他的模式，比如websocket/mqtt/tcp/udp等
+媒体传输部分只识别SDP，信令不管哪种方式，但是与媒体部分交互要使用sdp协议。
+媒体部分不包含H264编解码，需要外部实现，通过接口与底层交互。
+# 包含文件
+~~~
+MediaEngine SDK包含文件有：
+libvoip.so,libmediaengine.so
+java文件:
+org下面的所有包
+~~~
+# 信令
+~~~
+包名： org.mediaengine.sdk.signaling.sip.SipEndpoint
+实现的是SIP协议。支持多个账号注册，也支持点对点SIP协议。
+包含的能力：
+1.注册
+2.发起会话
+3.接收会话
+4.SIP INFO支持，底层只获取信息，具体内容要根据ContentType来解析，可用于传输DTMF或者请求关键帧。SIP INFO需要在通话时使用。
+5.SIP Message支持，不依赖通话，随时可以使用。同样需要根据ContentType来判断消息类型。一般常用的是 text/plain，可用于聊天，还有更高级的 Message/CPIM
+6.SIP PING，探测对方是否在线，200毫秒之内返回，在线返回200，否则返回404等
+7.支持自定义SIP header字段，可用于特殊目的
+~~~
+# 媒体传输
+媒体传输分为两个包，其中 org.mediaengine.sdk.MediaEngine是包含SDP协商的包，上层不需要协商sdp
+org.mediaengine.sdk.RawMediaEngine，底层不包含SDP协商，需要在上层自行实现，可以使用 restcomm.media.core.sdp解析和生成SDP，然后传给RawMediaEngine
+目前，MediaEngine协商没有大问题，可以使用。万一有特殊情况，启用RawMediaEngine，并自行协商SDP
+## MediaEngine类
+~~~
+1.初始化，这个放在程序启动完成之后，native将创建一个独立线程
+  有几个与通道无关的接口：
+  (1) setVideoEncoderConfig，设置视频编码参数，底层会在 onInitVideoEncoder返回此参数
+  (2) setAudioOptions,设置webrtc 音频处理参数，一般不需要设置，但是如果与默认值不同，则需要单独设置。比如包含硬件回音消除，则需要屏蔽软件消除
+  (3) setAudioVolume,设置音频播放软音量(0-100)，这个与AudioManager无关。也可以不使用。直接用系统控制音量。
+2.当需要发起呼叫或者接收呼叫时：
+  (1) createChannel,给一个不重复的id，唯一标识这个通道，可以用int递增即可。其次是方向，外呼是Outgoing,接收是Incoming
+  (2) initChannel,初始化通道，需要提供足够的参数
+  (3) onChannelInitCompleted回调中接收到我方的SDP，通过信令发送给对方即可
+~~~
+# H264编解码
+## 解码
+~~~
+EncodedVideoFrameListener.onEncodedVideoFrame(int channelId, EncodedVideoFrame frame)
+EncodedVideoFrame 在native层创建，不要在这个回调中解码，底层只有一个工作线程，不能阻塞这个调用。
+可以直接投递给解码线程。记得用完之后一定要调用 relase()方法。
+EncodedVideoFrame其中的ByteBuffer内存是映射的native内存，不是java管理的，需要手工释放
+每帧解码成功之后，需要调用 videoFrameDecoded，将frameId传给底层。其作用有两个：
+1）当收到解码成功通知之后，底层不在发送请求关键帧的RTCP消息，这个为了本端尽快解码成功。
+2）底层会根据是否解码成功，处理Nack请求。
+当收到onInitVideoDecoder，启动解码器
+onReleaseVideoDecoder，销毁解码器
+~~~
+
+## 编码
+~~~
+当收到：onInitVideoEncoder回调之后，启动编码线程
+编码的数据通过onEncodedImage传给底层，并通过网络发送给对方
+当收到：onReleaseVideoEncoder，关闭编码器即可
+当收到：onVideoEncoderRequestKeyFrame()，尽快让编码器编码一帧关键帧，说明对方丢包，无法解码，需要关键帧。
+~~~
+
+# NegoCallConfig说明
+~~~
+1.重要的是音视频的媒体格式要传给底层
+2.媒体传输的端口范围，默认即可
+3.enableDTMF：如果呼叫telephone，需要使能，其他场景我们应该用不到，能不开就不开，消耗性能
+4.isP2pcall，是否是点对点呼叫，如果是的话，则需要设置 localAddress, peerAdress，local可以不设置，但至少要设置peeraddrss，这关乎到sdp
+5.如果需要支持ICE协议，则初始化 IceConfig
+~~~
