@@ -87,6 +87,10 @@ https://webrtc.googlesource.com/src/+/refs/heads/lkgr/api/video_codecs/h264_prof
 （2）server呼叫
 （3）移动端呼叫
 （4）移动电话呼叫
+每个序列都包含一个delay的时间（毫秒单位），表示这个序列延迟多久才会真正工作。
+比如，{p2p:0, server:1000,mobile:30000,telephone:60000}，这个序列表示，p2p无需等待，服务器通道需等待1秒，移动端呼叫需等待30秒，电话呼叫需等待60秒。
+不过，具体执行时会由调度逻辑来控制，前一个结束，下一个会立即执行，无需死等，从而加快呼叫进程。
+
 以上(1),(2)是针对室内机的，可以同时提供p2p和server呼叫两个通道，也可以只配置一个，（3）和（4）可选，根据项目需求而定
 如果要实现p2p呼叫，室外机和室内机需在同一个网段，如果是云端方案，则不要配置p2p序列。
 室外机的处理逻辑：
@@ -101,4 +105,10 @@ https://webrtc.googlesource.com/src/+/refs/heads/lkgr/api/video_codecs/h264_prof
 ~~~
 1.同一个室外机，每个通道上，sip账号可能不通，我们不能通过sip账号来判断是否是同一个来源，但是，display name是相同的，我们都使用房号标识。
 2.我们在SIP invite的头域增加一个扩展: Session-Key：后面跟着一个guid，针对同一个设备的同一个批次呼叫，这个值是相同的。
+~~~
+# Linphone SDK 需要注意以下几个细节
+~~~
+每个呼叫，需要知道对方的sip URI，并能解析出其中的各个部件，比如display name, scheme,host,port, tag等。
+可以拿到 invite的头域信息，以便可以知道室外机定义的扩展头域字段。
+Terminate一个会话，要可以提供status code，比如 486(busy),603(decline)
 ~~~
