@@ -9,7 +9,7 @@ res/resource/sound：一些音效文件
 ~~~
 此场景完全模拟室外机工作机制，视频是单向的，只发不收，在没有使能ICE的情况下，pjsip,portsip 收不到视频，linphone可以
 如果使能ICE，pjsip应该可以，portsip忘记了
-./stale_app -intercom，进入 室外机呼叫模式，程序运行之后，支持两个命令行：
+./stale_app outdoor，进入 室外机呼叫模式，程序运行之后，支持两个命令行：
 ./stale_app --cmd=start,启动外呼
 ./stale_app --cmd=stop, 结束外呼，外呼结束也会自动结束。一般不需要执行stop
 
