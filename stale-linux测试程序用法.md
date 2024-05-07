@@ -40,3 +40,22 @@ test.json，模拟一个室内房间的所有场景，可以配置多个分机�
 路由 server 的账号从 别墅门口机测试服务器的数据库中去找一些，最好从后往前找，前面的可能被我用了。
 本机 p2p账号，sip:test.json配置@本机ip:端口在test.json中配置
 ~~~
+# test.json
+~~~
+这里只说明一些通用的字段：
+   "common":{
+      "enableIce":true, //使能 ICE
+      "videoEncodeSize":"800X600", //视频编码寸尺
+      "frameRate":25, //视频帧率
+      "keyFrameInterval":10000, //关键帧间隔：毫秒单位，这里表示10秒发一次
+      "subject":"Talk", //SDP中的主题
+      "sessionKey":"Session-Key", //SIP头域扩展
+      "mobileVerify":false, //移动端呼入是否验证头域，如果用linphone的，这里为false，否则呼入被拒绝
+      "maxMonitorConnectTime":300, //监控最大时长，给0的话，表示没有限制
+      "maxMonitorSession":3, //最大允许几路监控并发，可以给大一些
+      "maxWaitTime":3, //呼叫室内机等待时间，秒为单位
+      "earlyMedia":true, //是否使能早期媒体，正是场景都是早期媒体
+      "terminateStatusCode":"603" //当对方已什么状态码结束导致整个呼叫结束，看这里：https://zhuanlan.zhihu.com/p/532102570
+  603:decline
+   }
+~~~
