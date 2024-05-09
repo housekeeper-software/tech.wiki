@@ -1,0 +1,23 @@
+# 参考
+~~~
+http://mediaproxy.ag-projects.com/installation-guide/
+https://blog.csdn.net/lvwx369/article/details/120748676
+~~~
+
+# 安装编译环境
+~~~
+apt install libnetfilter-conntrack-dev
+apt install libmnl-dev
+apt install libiptc-dev
+apt install python3-dev
+apt install darcs
+~~~
+
+# 下载源码
+~~~
+darcs get http://devel.ag-projects.com/repositories/mediaproxy
+cd mediaproxy
+darcs pull -a
+python3 setup.py install
+然后杀掉 media-dispatcher，我们不用
+~~~
