@@ -19,5 +19,14 @@ darcs get http://devel.ag-projects.com/repositories/mediaproxy
 cd mediaproxy
 darcs pull -a
 python3 setup.py install
+
+~~~
+
+# 安装服务
+~~~
+cd mediaproxy
+cp debian/mediaproxy-relay.service /etc/sytemd/system
+systemctl enable mediaproxy-relay
+systemctl restart mediaproxy-relay
 然后杀掉 media-dispatcher，我们不用
 ~~~
