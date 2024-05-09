@@ -13,6 +13,7 @@ apt install python3-dev
 apt install darcs
 apt install python3-pip
 pip3 install python-application
+pip3 install future
 ~~~
 
 # 下载源码
