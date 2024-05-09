@@ -11,6 +11,8 @@ apt install libmnl-dev
 apt install libiptc-dev
 apt install python3-dev
 apt install darcs
+apt install python3-pip
+pip3 install python-application
 ~~~
 
 # 下载源码
