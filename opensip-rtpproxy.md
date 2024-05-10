@@ -1,0 +1,57 @@
+# rtpproxy
+~~~
+从源码编译安装
+~~~
+
+# 创建服务
+~~~
+[Unit]
+Description=A symmetric RTP proxy
+After=network.target
+
+[Service]
+Type=simple
+Environment='OPTIONS= -A 106.15.55.22 -l 0.0.0.0 -s udp:192.168.2.158:7890 -m 50000 -M 60000 -F -d ERR:LOG_LOCAL3'
+PIDFile=/run/rtpproxy/rtpproxy.pid
+
+Restart=always
+RestartSec=5
+
+ExecStartPre=-/bin/mkdir /run/rtpproxy
+ExecStartPre=-/bin/chown rtpproxy:rtpproxy /run/rtpproxy
+
+ExecStart=/usr/local/bin/rtpproxy -p /run/rtpproxy/rtpproxy.pid $OPTIONS
+ExecStop=/usr/bin/pkill -F /run/rtpproxy/rtpproxy.pid
+
+ExecStopPost=-/bin/rm -R /run/rtpproxy
+
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=rtpproxy
+SyslogFacility=local5
+
+TimeoutStartSec=10
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target
+
+~~~
+
+# 其他
+~~~
+将上述内容保存为 rtpproxy.service
+chmod 644 rtpproxy.service
+cp rtpproxy.service /etc/systemd/system
+systemctl daemon-reload
+systemctl enable rtpproxy
+systemctl start rtpproxy
+~~~
+
+# 服务启动失败怎么办
+~~~
+systemd-analyze verify rtpproxy
+看看输出什么问题
+具体可看：
+https://www.rtpproxy.org/doc/master/user_manual.html
+~~~
