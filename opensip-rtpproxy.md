@@ -1,6 +1,12 @@
 # rtpproxy
 ~~~
 从源码编译安装
+ git clone -b master https://github.com/sippy/rtpproxy.git
+      git -C rtpproxy submodule update --init --recursive
+ cd rtpproxy
+     ./configure
+     make clean all
+     make install
 ~~~
 
 # 创建服务
