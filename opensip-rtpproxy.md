@@ -2,11 +2,11 @@
 ~~~
 从源码编译安装
  git clone -b master https://github.com/sippy/rtpproxy.git
-      git -C rtpproxy submodule update --init --recursive
+ git -C rtpproxy submodule update --init --recursive
  cd rtpproxy
-     ./configure
-     make clean all
-     make install
+ ./configure
+ make clean all
+ make install
 ~~~
 
 # 创建服务
@@ -56,6 +56,13 @@ systemctl start rtpproxy
 
 # 服务启动失败怎么办
 ~~~
+服务启动之后，ps -ef | grep rtpproxy
+如果没有进程，则说明服务启动失败，此刻
+systemctl status rtpproxy
+如果显示有错误，则可能没找到 libelperiodic
+可以将 /usr/local/lib下的 libelperiodic.so  libelperiodic.so.1  libelperiodic.so.1.0.0
+复制到 /usr/lib目录下，执行systemctl start rtpproxy 即可正常
+
 systemd-analyze verify rtpproxy
 看看输出什么问题
 具体可看：
