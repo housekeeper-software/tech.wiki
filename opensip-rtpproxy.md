@@ -24,7 +24,7 @@ Restart=always
 RestartSec=5
 
 ExecStartPre=-/bin/mkdir /run/rtpproxy
-ExecStartPre=-/bin/chown rtpproxy:rtpproxy /run/rtpproxy
+#ExecStartPre=-/bin/chown rtpproxy:rtpproxy /run/rtpproxy
 
 ExecStart=/usr/local/bin/rtpproxy -p /run/rtpproxy/rtpproxy.pid $OPTIONS
 ExecStop=/usr/bin/pkill -F /run/rtpproxy/rtpproxy.pid
