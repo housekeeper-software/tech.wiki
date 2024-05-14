@@ -71,3 +71,5 @@ https://www.rtpproxy.org/doc/master/user_manual.html
 
 https://github.com/lmangani/docker-hepswitch/blob/master/conf/opensips-rtpengine.cfg
 https://github.com/baron2050/doc/blob/1b185b455a73bb04c40974c2e30562542f5cd8c4/blog/source/_posts/OPENSIPS%E7%9B%B8%E5%85%B3%E6%A8%A1%E5%9D%97.md?plain=1#L138
+
+https://www.cnblogs.com/zhangxianrong/p/14446874.html
