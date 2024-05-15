@@ -40,6 +40,8 @@ cd /build/init
 chmod +x *.sh
 ./init.sh
 等待初始化完成
+此脚本将安装 docker ,docker-compose, pull mysql 5.7以及 公司自建的镜像 opensip:3.4.5
+同时，使用m4生成最终的脚本
 ~~~
 
 # 检查初始化是否正确
