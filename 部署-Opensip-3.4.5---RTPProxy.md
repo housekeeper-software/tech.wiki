@@ -13,8 +13,9 @@ os : debian 10, x64
 50000~60000/udp(rtp传输端口)
 ~~~
 # 建立环境 
+## 下载脚本
+[下载脚本](https://github.com/housekeeper-software/tech/blob/main/build.zip)
 ~~~
-[下载 build.zip](https://github.com/housekeeper-software/tech/blob/main/build.zip)
 将build.zip解压到 /build目录，最终的目录结构为：
 /build/init
 /build/mysql
