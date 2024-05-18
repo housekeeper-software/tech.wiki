@@ -33,3 +33,14 @@ systemctl enable mediaproxy-relay
 systemctl restart mediaproxy-relay
 然后杀掉 media-dispatcher，我们不用
 ~~~
+
+# 从 apt 安装
+~~~
+''' to /etc/apt/sources.list
+deb http://ag-projects.com/debian buster main
+deb-src http://ag-projects.com/debian buster main
+'''
+wget -O /etc/apt/trusted.gpg.d/agp-debian-key.gpg http://download.ag-projects.com/agp-debian-key.gpg
+apt update
+apt isntall mediaproxy-common mediaproxy-dispatcher mediaproxy-relay mediaproxy-web-sessions
+~~~
