@@ -41,6 +41,7 @@ define(`VAR_MYSQL_PASSWORD',`数据库密码')dnl
 define(`VAR_SIP_DOMAIN',`可以是公网IP，或者主机域名')dnl
 define(`VAR_TCP_MAX_CONNECTIONS',`最大TCP连接数，可以是102400，表示最大可以登录的客户端')dnl
 define(`VAR_TCP_MAX_CONNECTIONS',`2048，我们目前不用tls登录，给一个很小的数值')dnl
+define(`VAR_WITH_TLS',`#!define WITH_TLS')dnl #如果不想启动tls,则 define(`VAR_WITH_TLS',`')dnl
 divert(0)dnl
 ~~~
 
@@ -91,6 +92,16 @@ docker exec -it kamailio /bin/bash
 删除容器：
 docker stop kamailio
 docker rm kamailio
+~~~
+
+# 设置证书
+~~~
+如果：
+define(`VAR_WITH_TLS',`#!define WITH_TLS')dnl 
+则需要将证书放在 /build/kamailio/conf/certs目录下。
+证书的名字统一为：
+house-keeper.cn.key
+house-keeper.cn.pem
 ~~~
 
 # 最后一步，启动kamailio容器
