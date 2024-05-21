@@ -102,6 +102,7 @@ define(`VAR_WITH_TLS',`#!define WITH_TLS')dnl
 证书的名字统一为：
 house-keeper.cn.key
 house-keeper.cn.pem
+脚本默认会生成一张10年有效期的自签证书。如果使用商业证书，将上述两个文件替换即可
 ~~~
 
 # 最后一步，启动kamailio容器
