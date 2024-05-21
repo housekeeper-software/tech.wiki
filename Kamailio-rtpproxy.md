@@ -5,7 +5,7 @@ Kamailio和opensips 出自同门(SER)，功能和配置基本类似，但在modu
 Kamailio最新稳定版是 5.8， opensips最新稳定版是3.4.4，我们这里使用的是 kamailio 5.8的版本。
 媒体中转选择的是 [RTPProxy 3.0.1](https://github.com/sippy/rtpproxy/releases/tag/v3.0.1) 
 也是最新版
-安装脚本在 [安装脚本](https://github.com/housekeeper-software/tech/blob/main/kamailio.tar.gz) 
+安装脚本在 [安装脚本](https://github.com/housekeeper-software/tech/blob/main/kamailio-github.tar.gz) 
 由于github单文件大小限制为25M，因而压缩包不包含 docker-compose，请在这里
 [下载Docker-compose2.27(或者自行选择最新稳定版)](https://github.com/docker/compose/releases/download/v2.27.0/docker-compose-linux-x86_64)
 
