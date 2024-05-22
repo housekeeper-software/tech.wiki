@@ -59,8 +59,9 @@ rtpproxy.service.m4->rtpproxy.service
 /build/kamailio/conf/kamctlrc.m4 -> kamctlrc
 /build/kamailio/conf/kamailio.cfg.m4 -> kamailio.cfg
 
-/build/kamailio/conf/kamdbctl.mysql 此文件不属于kamailio的配置，是用于创建mysql数据库的脚本，但脚本中有些文件
+/build/kamailio/conf/kamdbctl.mysql 此文件不属于kamailio的配置，是用于创建mysql数据库的脚本，但脚本中有些变更
 因而做了修改并保存此处，后面要用到。
+kamdbctl.mysql主要的修改是让用户权限立即生效，以便后面手工创建测试账号。
 ~~~
 
 # 编译和安装 rtpproxy
