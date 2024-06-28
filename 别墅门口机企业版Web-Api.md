@@ -260,6 +260,7 @@ catalog:是单元名称
     "ip": "192.168.180.188",
     "alias": "01T-000001C-01Z-001B-001U-001F-0101N-01E"
 }
+## 删除数据或者配置(doPost?type=delete&profile=config/data&name=xxx&catalog=xxx)
 ~~~
 
 # doCommand
