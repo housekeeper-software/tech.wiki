@@ -248,7 +248,18 @@ POST: /api/doCommand
 # doCommand
 ## 重启设备 (doCommand?type=reboot)
 ## 重置设备 (doCommand?type=reset)
-## 采集卡片 (doCommand?type=gatherCard)
+## 采集卡片 (doCommand?type=gatherCard&timeout=xxx秒)
 ## 采集人脸 (doCommand?type=faceFeature)
+~~~
+request:
+{
+    "image": "data:image/jpeg;base64,/9j/2wCEAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopG"
+}
+response:
+{
+    "feature": "TUZYMQABAQAAAAAAAAAAABGargYAAAAA6RS64diHymETg3QvTWjYNPeBNDa/p8bxGmJhl5EiM8Mp5kikPQm8dAUSiab+HPoW9PKvs65gUf3oX8IOmQaawqNsf2oF9H6/rwCb325D2+64VIyob1WMx4FYjofQwO5T4ybt31h9kU662Xoq3oK9T2fP9Fb7CRBB8X6GDqXaJF6I+xtT9/IjbJ5C/cPRfQTimshzTBy0Fiu59Nj8ZR9GjfWyMNtYM2+XCn8lGxIls62nBQvoh5pGXrEN3jF/4MfMysQR2FrOTVbXO/NMjEYMwSXjTjb5G/uNER/lqmiVuC3mX8kRk3aXkz2zV+vF6aktwAuCeTRL6YFLaL+h+ktxZA==",
+    "result": 0
+}
+~~~
 ## 清理日志 (doCommand?type=clearLog)
-## 音量测试  (doCommand?type=volumeTest)
+## 音量测试  (doCommand?type=volumeTest&vol=(0-100))
