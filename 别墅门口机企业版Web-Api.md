@@ -229,6 +229,8 @@ POST: /api/doCommand
 
 ~~~
 
+### 获取通用配置  (doGet?type=config&name=common)
+
 ## 获取数据集索引(doGet?type=dataIndex)
 ~~~
 [
