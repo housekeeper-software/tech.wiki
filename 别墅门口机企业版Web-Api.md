@@ -93,69 +93,28 @@ POST: /api/doCommand
   "deviceId": "05T-000001C-01Z-001B-001U-001F-01E"
 }
 ~~~
-### 获取 sip配置 (doGet?type=config&name=sip)
+### 获取 sip配置 (doGet?type=config&name=sip&route=telephone)
+如果 route=“”，则返回全部信息
 ~~~
 {
-  "sip": [
-    {
-      "dialPrefix": "",
-      "enable": true,
-      "enableRegistration": true,
-      "expires": 300,
-      "id": "p2p",
-      "port": 5060,
-      "proxy": "",
-      "realm": "",
-      "stun": "",
-      "transport": "udp"
+    "id": "telephone",
+    "enable": true,
+    "server": {
+        "dialPrefix": "1112",
+        "enableRegistration": true,
+        "expires": 300,
+        "port": 0,
+        "proxy": "x.x.x.x:18888",
+        "realm": "",
+        "stun": "",
+        "transport": "tcp"
     },
-    {
-      "dialPrefix": "",
-      "enable": true,
-      "enableRegistration": true,
-      "expires": 300,
-      "id": "server",
-      "port": 0,
-      "proxy": "x.x.x.x:18888",
-      "realm": "",
-      "stun": "",
-      "transport": "tcp"
-    },
-    {
-      "dialPrefix": "1112",
-      "enable": true,
-      "enableRegistration": true,
-      "expires": 300,
-      "id": "telephone",
-      "port": 0,
-      "proxy": "x.x.x.x:18888",
-      "realm": "",
-      "stun": "",
-      "transport": "tcp"
+    "account": {
+        "displayName": "",
+        "password": "xx",
+        "userId": "xxx",
+        "userName": "xxx"
     }
-  ]
-}
-~~~
-
-### 获取SIP账号(doGet?type=config&name=account)
-~~~
-{
-  "account": [
-    {
-      "displayName": "05T-000001C-01Z-001B-001U-001F-01E",
-      "id": "server",
-      "password": "xx",
-      "userId": "xx",
-      "userName": "xx"
-    },
-    {
-      "displayName": "",
-      "id": "telephone",
-      "password": "xxx",
-      "userId": "xx",
-      "userName": "xxx"
-    }
-  ]
 }
 ~~~
 
