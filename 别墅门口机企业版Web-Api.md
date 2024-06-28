@@ -229,6 +229,23 @@ POST: /api/doCommand
 
 ~~~
 
+## 获取数据集索引(doGet?type=dataIndex)
+~~~
+[
+  "data#card#000001C-01Z-001B-001U#b3f60c6b01604fca3847674125c45c4c",
+  "data#face#000001C-01Z-001B-001U#052b22dac63d3bdd65d57a605e6ee1cc",
+  "data#password#000001C-01Z-001B-001U#e5389cfd3d534509d06350462b81f099",
+  "data#telephone#000001C-01Z-001B-001U#02b495cad41c7ec2d2a30709ff89eb6a"
+]
+~~~
+
+
+## 获取数据集(doGet?type=data&name=face&catalog=xxx)
+~~~
+name取值： face,card,password,telephone
+catalog:是单元名称
+~~~
+
 # doPost
 ## 设置网络信息 (doPost?type=net)
 ## 设置时区 (doPost?type=timezone)
