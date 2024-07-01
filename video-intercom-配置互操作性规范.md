@@ -319,8 +319,12 @@ data#开头的是门禁相关的数据，因为平台以单元为单位存储，
 # 参考
 ~~~
 可以参考如下的源码：
+content/config_manager.cc : 包含本机如何从本地KV数据库加载各项配置，以及如何更新
+content/data_manager.cc : 包含本地如何从本地KV数据库加载人脸卡片等信息，以及如何更新
+
 content/web/web_get_data.cc ：包含对data#内容的更新，只对室外机有效。
 content/data_download.cc：包含所有的平台同步
+
 content/content_main.cc:
   void ContentMain::ProcessDataMessage(const std::string &name,
                                      const base::DictionaryValue *params) {
