@@ -322,4 +322,17 @@ data#开头的是门禁相关的数据，因为平台以单元为单位存储，
 content/web/web_get_data.cc ：包含对data#内容的更新，只对室外机有效。
 content/data_download.cc：包含所有的平台同步
 content/content_main.cc:
+  void ContentMain::ProcessDataMessage(const std::string &name,
+                                     const base::DictionaryValue *params) {
+  包含如何处理平台更新的配置和数据，以及如何响应平台。
+}
+
+bool ContentMain::ProcessLocalWebApi(const std::string &name,
+                                     const std::string &data) {
+这里处理本机设置页面的数据
+}
+
+void ContentMain::OnMqttMessage(const std::string &topic, std::unique_ptr<mqtt::MqttRecvPacket> packet) {
+//这里是室外机处理 MQTT消息的流程
+}
 ~~~
