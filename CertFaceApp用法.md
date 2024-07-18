@@ -108,3 +108,9 @@ ID:索引
 userId:人脸的名字
 feature:特征，这是二进制数据，不能读
 ~~~
+
+# debug日志
+~~~
+在 /data/test下， touch .debug，会产生详细日志
+日志文件位于 /data/test/certfaceapp.log
+~~~
