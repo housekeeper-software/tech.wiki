@@ -99,3 +99,12 @@ export LD_LIBRARY_PATH=/data/test:$LD_LIBRARY_PATH
    }
 }
 ~~~
+
+# 人脸数据库
+~~~
+首先应当注册人脸。数据库位于 /data/face/face.db
+表中只有三项：
+ID:索引
+userId:人脸的名字
+feature:特征，这是二进制数据，不能读
+~~~
