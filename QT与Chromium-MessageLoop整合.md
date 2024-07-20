@@ -27,14 +27,15 @@ class MessagePumpForUIQt;
 因为MessagePumpForUIQt 要访问：
 SequenceManagerImpl::const std::unique_ptr<internal::ThreadController> controller_;
 这是一个私有成员，要加友元
- friend class internal::TaskQueueImpl;
- friend class ::base::sequence_manager::SequenceManagerForTest;
- friend class qt::MessagePumpForUIQt;
+  friend class internal::TaskQueueImpl;
+  friend class ::base::sequence_manager::SequenceManagerForTest;
+  friend class qt::MessagePumpForUIQt;
+  friend class qt::ContextQt;
 ~~~
 
 # 修改run_loop.h
 ~~~
   FRIEND_TEST_ALL_PREFIXES(MessageLoopTypedTest, RunLoopQuitOrderAfter);
-  friend class qt::QtContext;
-  因为 QtContext要访问 BeforeRun,AfterRun
+  friend class qt::ContextQt;
+  因为 ContextQt要访问 BeforeRun,AfterRun
 ~~~
