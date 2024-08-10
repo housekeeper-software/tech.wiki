@@ -131,3 +131,16 @@ ICE的stun地址就是 SIP服务器地址。
 如SDP中包含 ice candidate，则 rtpproxy会在其中插入 relay的 candidate。但relay后面不包含 raddr,rport，因而某些sdp parser会报错，
 请检查。raddr,rport并没有实际意思，不影响ICE的穿透。
 ~~~
+
+# 域名登录
+~~~
+https://blog.csdn.net/qq_41681715/article/details/107631929
+kamailio.cfg中:
+alias="yourname.net"  #比如 sipdev.xxx.cn
+alias="xx.xx.xx.xx"
+这里可以添加多个，可以确保ip和域名都可以注册
+
+kamctlrc中:
+SIP_DOMAIN=yourname.net #比如 sipdev.xxx.cn
+
+~~~
