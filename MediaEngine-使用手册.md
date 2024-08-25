@@ -24,9 +24,6 @@ org下面的所有包
 7.支持自定义SIP header字段，可用于特殊目的
 ~~~
 # 媒体传输
-媒体传输分为两个包，其中 org.mediaengine.sdk.MediaEngine是包含SDP协商的包，上层不需要协商sdp
-org.mediaengine.sdk.RawMediaEngine，底层不包含SDP协商，需要在上层自行实现，可以使用 restcomm.media.core.sdp解析和生成SDP，然后传给RawMediaEngine
-目前，MediaEngine协商没有大问题，可以使用。万一有特殊情况，启用RawMediaEngine，并自行协商SDP
 ## MediaEngine类
 ~~~
 1.初始化，这个放在程序启动完成之后，native将创建一个独立线程
@@ -35,8 +32,9 @@ org.mediaengine.sdk.RawMediaEngine，底层不包含SDP协商，需要在上层�
   (2) setAudioOptions,设置webrtc 音频处理参数，一般不需要设置，但是如果与默认值不同，则需要单独设置。比如包含硬件回音消除，则需要屏蔽软件消除
   (3) setAudioVolume,设置音频播放软音量(0-100)，这个与AudioManager无关。也可以不使用。直接用系统控制音量。
 2.当需要发起呼叫或者接收呼叫时：
-  (1) createChannel,给一个不重复的id，唯一标识这个通道，可以用int递增即可。其次是方向，外呼是Outgoing,接收是Incoming
-  (2) initChannel,初始化通道，需要提供足够的参数
+  (1) createChannel,给一个不重复的id，唯一标识这个通道，可以用int递增即可。
+  (2) createOffer,创建offer,
+  (3) createAnswer
   (3) onChannelInitCompleted回调中接收到我方的SDP，通过信令发送给对方即可
 ~~~
 # H264编解码
@@ -111,4 +109,19 @@ https://webrtc.googlesource.com/src/+/refs/heads/lkgr/api/video_codecs/h264_prof
 每个呼叫，需要知道对方的sip URI，并能解析出其中的各个部件，比如display name, scheme,host,port, tag等。
 可以拿到 invite的头域信息，以便可以知道室外机定义的扩展头域字段。
 Terminate一个会话，要可以提供status code，比如 486(busy),603(decline)
+~~~
+
+# 补充说明
+~~~
+信令层支持呼叫转移，reinvite，呼叫保持等功能，但媒体层没有支持那么多内容。
+对ICE，只在接收端支持 RFC5245（中间有一次reinvite过程）---SipIncomingCall中有处理
+呼叫转移需要java端自行实现。其方法是当发现呼叫转移时，新建一个会话，把原会话结束掉即可。
+媒体层，不需要提供会话方向，因为如果有reinvite,会话方向会发生变化。代之以createOffer表示生成offer,createAnswer表示生成应答
+不再使用restcomm的SDP解析，因为其遇到不认识的直接抛出异常，这个有问题。另外，它的代码已经是6年前的，有些新的属性不支持。
+改成由底层解析成json格式。
+SIP信令方法变更，移除ringing,pickup，全部以 sendCallAnswer替代。这样更加灵活。
+将原先的SipConfig分解为 SipConfig ,SipProfile.
+如果是 p2p，也需要SipProfile,只需要设置 identity即可。
+sipConfig增加 gateway，如果让sip绑定到某个接口上。多网卡的时候有用。
+restcom改了一个bug
 ~~~
