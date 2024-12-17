@@ -727,7 +727,7 @@ mkdir onvif
 ~~~
 增加：
 #import "wsse.h"
-修改struct _tev__CreatePullPointSubscriptionResponse结构体成员wsa5__EndpointReferenceType为wsa__EndpointReferenceType
+修改_wsnt__Subscribe.wsa5__EndpointReferenceType为wsa__EndpointReferenceType
 ~~~
 
 # 生成代码
