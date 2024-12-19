@@ -35,8 +35,6 @@ make V=s && make install
 ~~~
 从 gsoap源码中复制出 typemap.dat
 修改之后的样子：
-
-
 #       typemap.dat
 
 #       Use this file to define XML namespace prefixes and type bindings for
@@ -285,7 +283,7 @@ make V=s && make install
 #       When wsdl2h option -d is used, xsd:any is mapped to xsd__anyType DOM
 #       declared in dom.h and implemented in dom.c/dom.cpp. You can remap
 #       xsd:any, for example to a pointer to a DOM node as follows:
- xsd__any = | xsd__anyType
+# xsd__any = | xsd__anyType
 
 #       When SOAP 1.2 Faults should carry multiple SOAP_ENV__Text elements with
 #       xml:lang attributes, then remap SOAP_ENV__Reason as follows:
@@ -707,6 +705,7 @@ xliff = "urn:oasis:names:tc:xliff:document:2.0"
 
 xliff__priorityValue = typedef int xliff__priorityValue 1:10;
 
+
 ~~~
 
 # 生成头文件
@@ -714,13 +713,14 @@ xliff__priorityValue = typedef int xliff__priorityValue 1:10;
 rm -rf onvif
 mkdir onvif
 
-../build/gsoap/bin/wsdl2h -P -d -c++17 -t typemap.dat -o ./onvif/onvif.h \
+../build/gsoap/bin/wsdl2h -P  -c++17 -t typemap.dat -o ./onvif/onvif.h \
   http://www.onvif.org/onvif/ver10/device/wsdl/devicemgmt.wsdl \
   http://www.onvif.org/onvif/ver10/network/wsdl/remotediscovery.wsdl \
   http://www.onvif.org/onvif/ver10/deviceio.wsdl \
   http://www.onvif.org/onvif/ver10/events/wsdl/event.wsdl \
   http://www.onvif.org/onvif/ver10/media/wsdl/media.wsdl \
   http://www.onvif.org/onvif/ver20/media/wsdl/media.wsdl
+
 ~~~
 
 # 修改头文件[onvif.h]
