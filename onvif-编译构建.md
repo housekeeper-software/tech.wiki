@@ -727,7 +727,6 @@ mkdir onvif
 ~~~
 增加：
 #import "wsse.h"
-修改_wsnt__Subscribe.wsa5__EndpointReferenceType为wsa__EndpointReferenceType
 ~~~
 
 # 生成代码
