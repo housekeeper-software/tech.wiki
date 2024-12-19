@@ -820,3 +820,73 @@ SOAP_NMAC struct Namespace namespaces[] = {
 };
 
 ~~~
+
+# 使用 dom 创建事件
+~~~
+  tev__GetEventPropertiesResponse.wstop__TopicSet = soap_new_wstop__TopicSetType(soap);
+  xsd__anyType *source = soap_elt_new(soap, NULL, "tt:Source");
+  xsd__anyType *data = soap_elt_new(soap, NULL, "tt:Data");
+  {
+    xsd__anyType *node = soap_elt_new(soap, NULL, "tt:SimpleItemDescription");
+    soap_att_text(soap_att(node, NULL, "Name"), "Source");
+    soap_att_text(soap_att(node, NULL, "Type"), "tt:ReferenceToken");
+    source->add(*node);
+  }
+  {
+    xsd__anyType *node = soap_elt_new(soap, NULL, "tt:SimpleItemDescription");
+    soap_att_text(soap_att(node, NULL, "Name"), "State");
+    soap_att_text(soap_att(node, NULL, "Type"), "xsd:boolean");
+    data->add(*node);
+  }
+  xsd__anyType *message_description = soap_elt_new(soap, NULL, "tt:MessageDescription");
+  soap_att_text(soap_att(message_description, NULL, "IsProperty"), "true");
+  message_description->add(*source);
+  message_description->add(*data);
+
+  xsd__anyType *motion_alarm = soap_elt_new(soap, NULL, "MotionAlarm");
+  soap_att_text(soap_att(motion_alarm, NULL, "wstop:topic"), "true");
+  motion_alarm->add(*message_description);
+
+  xsd__anyType *video_source = soap_elt_new(soap, NULL, "tns1:VideoSource");
+  soap_att_text(soap_att(video_source, NULL, "wstop:topic"), "true");
+  video_source->add(*motion_alarm);
+
+  tev__GetEventPropertiesResponse.wstop__TopicSet->__any.emplace_back(*video_source);
+~~~
+
+#  使用 dom 生成事件
+~~~
+const base::DictionaryValue *dict = nullptr;
+if (!event->value->GetAsDictionary(&dict))return nullptr;
+notify->Topic->__any = event->topic;
+xsd__anyType *source = soap_elt_new(soap, nullptr, "tt:Source");
+xsd__anyType *data = soap_elt_new(soap, nullptr, "tt:Data");
+{
+xsd__anyType *node = soap_elt_new(soap, nullptr, "tt:SimpleItem");
+soap_att_text(soap_att(node, nullptr, "Name"), "Source");
+soap_att_text(soap_att(node, nullptr, "Value"), video_source_token.c_str());
+source->add(*node);
+}
+{
+xsd__anyType *node = soap_elt_new(soap, nullptr, "tt:SimpleItem");
+soap_att_text(soap_att(node, nullptr, "Name"), "State");
+std::string State;
+dict->GetString("State", &State);
+soap_att_text(soap_att(node, nullptr, "Value"), State.c_str());
+data->add(*node);
+}
+xsd__anyType *tt_message = soap_elt_new(soap, nullptr, "tt:Message");
+soap_att_text(soap_att(tt_message, nullptr, "UtcTime"), onvif::TimeToOnvifISO8601(event->time).c_str());
+soap_att_text(soap_att(tt_message, nullptr, "PropertyOperation"), event->state.c_str());
+tt_message->add(*source);
+tt_message->add(*data);
+notify->SubscriptionReference = soap_new_wsa5__EndpointReferenceType(soap);
+notify->SubscriptionReference->Address = soap_strdup(soap, local_reference.c_str());
+notify->Message.__any = *tt_message;
+~~~
+
+# pugi 生成xml 
+~~~
+ std::stringstream ss;
+ doc.save(ss, nullptr, pugi::format_no_declaration);
+~~~
