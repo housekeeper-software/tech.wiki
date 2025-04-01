@@ -51,7 +51,22 @@ vllm serve ./Qwen2-72B-Instruct-GPTQ-Int4 \
     --max_model_len 32768 \
     --enforce-eager \
     --quantization gptq
-这样就可以了。其中 port是 http端口，可以随意指定。--api-key好像不能为空，因为 OpenAI接口中强制的。
+这样就可以了。其中 port是 http端口，可以随意指定。--api-key好像不能为空，因为 OpenAI接口中强制的。--tensor-parallel-size 2 ，使用两张显卡。
 具体可以看：
 https://vllm.hyper.ai/docs/serving/openai-compatible-server
+serve参数可以看：
+https://blog.csdn.net/sunyuhua_keyboard/article/details/143974150
+~~~
+
+# 服务多个模型
+~~~
+vllm一个实例只能服务于一个模型，要服务多个模型，需要启动多个实例，多个实例的话，就需要分别指定不同的服务端口。
+~~~
+
+# 服务运行在后台
+~~~
+nohup vllm serve ... > vllm.out 2>&1 &
+看日志： tail -f vllm.out
+
+https://deepseek.csdn.net/67d630a4807ce562bfe1666a.html
 ~~~
