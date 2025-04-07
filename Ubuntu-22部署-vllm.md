@@ -70,3 +70,8 @@ nohup vllm serve ... > vllm.out 2>&1 &
 
 https://deepseek.csdn.net/67d630a4807ce562bfe1666a.html
 ~~~
+
+# 下载某个文件
+~~~
+huggingface-cli download Mungert/Qwen2.5-7B-Instruct-GGUF Qwen2.5-7B-Instruct-q4_k_m.gguf --local-dir Qwen2.5-7B-Instruct-1M-GGUF
+~~~
