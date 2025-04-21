@@ -74,6 +74,9 @@ PyInit__testc(void) {
  return PyModule_Create(&testc_module);
 }
 
+这里需要注意，PyInit__testc中有两个下划线，它的规则是 PyInit_模块名，因为我们这里假设是私有模块，本身前面有个下划线，
+所以这里有两个，如果不是私有包，那只有一个。
+
 ###，在调用WinAPI的前面添加:
 Py_BEGIN_ALLOW_THREADS;
 ret = GetQueuedCompletionStatus(CompletionPort, &NumberOfBytes,
