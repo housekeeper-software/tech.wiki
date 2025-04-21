@@ -3,6 +3,7 @@
 安装Python，注意，不要安装比较新的版本，尤其是最新版，因为优化了GIL，导致vs不能调试。所以，我们安装3.9版本。
 在安装时，记得选择 Debug 符号，这样才可以编译Debug版本，进而可以调试c/c++扩展。
 安装 Visual studio Community 2022，记得安装：
+C/C++
 Python 开发，需勾选 Python 本机开发工具
 ~~~
 
