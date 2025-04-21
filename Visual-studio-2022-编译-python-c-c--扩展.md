@@ -1,3 +1,7 @@
+# 何时需要c/C++扩展
+~~~
+当一个任务用python实现效率太低的时候，可以考虑用C++实现。numpy,pytorch,tensorflow底层都是c++编写的，然后用python进行高层接口封装
+~~~
 # 准备知识
 ~~~
 安装Python，注意，不要安装比较新的版本，尤其是最新版，因为优化了GIL，导致vs不能调试。所以，我们安装3.9版本。
@@ -69,6 +73,15 @@ PyMODINIT_FUNC
 PyInit__testc(void) {
  return PyModule_Create(&testc_module);
 }
+
+###，在调用WinAPI的前面添加:
+Py_BEGIN_ALLOW_THREADS;
+ret = GetQueuedCompletionStatus(CompletionPort, &NumberOfBytes,
+	&CompletionKey, &Overlapped, Milliseconds);
+Py_END_ALLOW_THREADS;
+
+意思是：在调用Windows Native API之前释放GIL锁，交出控制权，之后再申请控制权
+
 在解决方案中点击c++工程进行编译，此刻我们编译出Debug版本。它输出到python工程的x64/Debug目录，包含4个文件，其中:
 _testc_d.pyd就是c++扩展模块
 
