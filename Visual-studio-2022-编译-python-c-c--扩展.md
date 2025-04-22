@@ -88,12 +88,6 @@ Py_END_ALLOW_THREADS;
 在解决方案中点击c++工程进行编译，此刻我们编译出Debug版本。它输出到python工程的x64/Debug目录，包含4个文件，其中:
 _testc_d.pyd就是c++扩展模块
 
-在 x64/Debug目录添加__init__.py
-其中包含：
-from . import _testc
-__all__ = _testc.__all__ 
-~~~
-
 # 编写python工程
 ~~~
 import _testc
