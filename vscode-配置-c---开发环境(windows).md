@@ -8,6 +8,7 @@ c/c++ Extension Pack
 # 新建工程
 ~~~
 新建一个工程目录，打开vscode
+新建一个c++文件
 ~~~
 
 # 生成launch.json
