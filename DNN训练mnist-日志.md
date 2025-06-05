@@ -268,6 +268,6 @@ torch::Tensor apply_image_augmentations(const torch::Tensor& input_batch,
 
 ## 结果
 ~~~
-在epoch=100,在测试集上的准确率：0.9915
+在epoch=109,在测试集上的准确率：0.9924
 
 ~~~
